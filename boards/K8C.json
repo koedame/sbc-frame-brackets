@@ -1,0 +1,31 @@
+{
+  "title": "KICKPI K8C",
+  "notes": [
+    "110 x 75 mm, 1.6 mm thick, four 3.2 mm holes 103 x 68 mm apart, 3.5 mm from the edges (official KICKPI K8C V1.0 PCB layout, DXF, and Six Views drawing, PDF and DXF, from the KICKPI download centre; the Six Views drawing labels the holes 3.6 mm from the edges). Coordinates are those of the top view of the Six Views drawing; the PCB layout shows the same board turned 180 degrees.",
+    "l = 0 is the microSD end: the slot is under the board, 0 to 15 mm from that end and 48.9 to 65.0 mm from the s = 0 edge, and the card sticks out 0.3 mm. Two USB-A ports, a USB-C port and three buttons are at this end too. In upright landscape and shelf portrait this end faces the frame, 17 mm away: room for a finger on the microSD card, but not for USB plugs. The audio jack, three upright HDMI ports, two Ethernet ports and the DC jack stick out up to 2.4 mm past the s = 0 edge, so s = S faces the back plate.",
+    "The drawing gives 4 mm as the tallest part under the board (the microSD slot is 1.95 mm), so the standoffs are 5 mm tall. They are 5 mm across, the size of the pad round each hole on the PCB layout: the nearest pad under the board is 3.14 mm from a hole centre. M2.5 screws leave room in the 3.2 mm holes for the 0.1 mm difference between the drawing and the layout.",
+    "The opening that runs out past l = 0 is the microSD notch, 15 mm deep and 2.5 mm clear of the standoff next to it. The windows are clear of the standoffs and start 6 mm past the notch, as on OPi5Pro.",
+    "Parts: boxes round the parts in the top view of the Six Views drawing, with the heights of its side views, rounded to 0.01 mm. No official 3D model is published."
+  ],
+  "size": [110.0, 75.0],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=0",
+  "holes": [[3.5, 3.5], [3.5, 71.5], [106.5, 3.5], [106.5, 71.5]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 5.0, "d": 5.0, "pilot": 2.2, "screw": "M2.5"},
+  "openings": [[-4.0, 15.0, 48.5, 66.5], [21.0, 44.6, 10.3, 34.6], [50.6, 74.3, 10.3, 34.6], [80.3, 104.0, 10.3, 34.6], [21.0, 44.6, 40.6, 64.7], [50.6, 74.3, 40.6, 64.7], [80.3, 104.0, 40.6, 64.7]],
+  "parts": [
+    {"name": "PCB", "box": [0, 110.0, 0, 75.0, 0, 1.6]},
+    {"name": "Audio jack", "box": [7.52, 17.14, -2.34, 12.32, 1.6, 6.6]},
+    {"name": "HDMI", "box": [18.23, 26.03, -2.34, 20.72, 1.6, 18.0]},
+    {"name": "HDMI", "box": [31.24, 39.03, -2.34, 20.72, 1.6, 18.0]},
+    {"name": "HDMI", "box": [44.2, 52.0, -2.34, 20.72, 1.6, 18.0]},
+    {"name": "Ethernet", "box": [54.01, 70.31, -2.42, 18.68, 1.6, 15.0]},
+    {"name": "Ethernet", "box": [73.31, 89.61, -2.42, 18.68, 1.6, 15.0]},
+    {"name": "DC jack", "box": [92.32, 101.82, -1.43, 10.17, 1.6, 8.6]},
+    {"name": "USB-A x2", "box": [-1.56, 16.09, 26.08, 41.68, 1.6, 18.07]},
+    {"name": "USB-C", "box": [-1.53, 6.12, 45.81, 54.75, 1.6, 4.86]},
+    {"name": "Buttons x3", "box": [-0.53, 3.92, 7.91, 24.19, 1.6, 6.1]},
+    {"name": "microSD slot and card (under)", "box": [-0.3, 15.0, 48.85, 65.0, -1.95, 0]}
+  ]
+}
