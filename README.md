@@ -6,7 +6,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.png">
-  <img alt="Brackets side by side on a 20x20 aluminium extrusion, for (left to right) LattePanda Mu Lite Carrier, LattePanda 3 Delta, Hardkernel ODROID-M1, Hardkernel ODROID-N2+, Hardkernel ODROID-M2, NVIDIA Jetson Orin Nano Developer Kit, Orange Pi 5 Plus, Radxa ROCK 5B, a 2.5-inch drive, Orange Pi 5, Orange Pi 5 Pro, Khadas VIM1S, BeagleBoard.org BeagleBone Black, Raspberry Pi 4, Sipeed NanoKVM-Desk, Raspberry Pi 3 A+, Raspberry Pi Zero and Sipeed NanoKVM Lite in its cradle" src="docs/images/hero-light.png">
+  <img alt="Brackets side by side on a 20x20 aluminium extrusion, for (left to right) LattePanda Mu Lite Carrier, KICKPI K1 MINI, LattePanda 3 Delta, Hardkernel ODROID-M1, KICKPI K8C, KICKPI K7C, KICKPI K5C, Hardkernel ODROID-N2+, Hardkernel ODROID-M2, NVIDIA Jetson Orin Nano Developer Kit, Orange Pi 5 Plus, Radxa ROCK 5B, a 2.5-inch drive, Orange Pi 5, Orange Pi 5 Pro, Khadas VIM1S, KICKPI K2B, BeagleBoard.org BeagleBone Black, Raspberry Pi 4, Sipeed NanoKVM-Desk, Raspberry Pi 3 A+, Raspberry Pi Zero and Sipeed NanoKVM Lite in its cradle" src="docs/images/hero-light.png">
 </picture>
 
 ![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-3776AB?logo=python&logoColor=white)
@@ -130,7 +130,7 @@ The flat orientations keep the board closest to the frame. The shelf orientation
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/gallery-dark.png">
-  <img alt="A grid of brackets for Raspberry Pi B size, A+ size and Zero size boards, Khadas VIM1S, Radxa ROCK 5B, BeagleBoard.org BeagleBone Black, Hardkernel ODROID-M2, LattePanda 3 Delta, LattePanda Mu Lite Carrier, Hardkernel ODROID-N2+, Hardkernel ODROID-M1, Orange Pi 5 Pro, Orange Pi 5, Orange Pi 5 Plus, NVIDIA Jetson Orin Nano Developer Kit, Sipeed NanoKVM-Desk, Sipeed NanoKVM Lite and a 2.5-inch drive, each on a 20x20 extrusion, a 40x40 extrusion and a TS35 DIN rail" src="docs/images/gallery-light.png">
+  <img alt="A grid of brackets for Raspberry Pi B size, A+ size and Zero size boards, Khadas VIM1S, Radxa ROCK 5B, BeagleBoard.org BeagleBone Black, Hardkernel ODROID-M2, LattePanda 3 Delta, LattePanda Mu Lite Carrier, Hardkernel ODROID-N2+, Hardkernel ODROID-M1, Orange Pi 5 Pro, Orange Pi 5, Orange Pi 5 Plus, NVIDIA Jetson Orin Nano Developer Kit, Sipeed NanoKVM-Desk, Sipeed NanoKVM Lite, KICKPI K2B / K3B, K5C / K11C, K7C, K8C and K1 MINI and a 2.5-inch drive, each on a 20x20 extrusion, a 40x40 extrusion and a TS35 DIN rail" src="docs/images/gallery-light.png">
 </picture>
 
 Every model is attached to the [latest release](https://github.com/koedame/sbc-frame-brackets/releases/latest): one zip per bracket with the 3MF, STL and STEP files of all its models, 552 models in all and the NanoKVM Lite's cradle, and next to them the [offline viewer](https://github.com/koedame/sbc-frame-brackets/releases/latest/download/viewer.html) and the [fit test coupons](https://github.com/koedame/sbc-frame-brackets/releases/latest/download/fit-test-coupons.zip).
