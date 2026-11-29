@@ -2,11 +2,15 @@ version: 2
 
 # One pull request a week for minor and patch updates, and one per dependency for major ones.
 # Security updates are not grouped: each alert gets its own pull request right away.
+# Version updates wait 7 days after a release (cooldown), so a malicious release that is pulled within days never reaches a pull request.
+# The cooldown does not apply to security updates.
 updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     groups:
       pip-minor-patch:
         update-types: ["minor", "patch"]
@@ -17,3 +21,5 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
