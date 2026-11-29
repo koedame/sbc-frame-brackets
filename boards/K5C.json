@@ -1,0 +1,31 @@
+{
+  "title": "KICKPI K5C / K11C",
+  "notes": [
+    "110 x 75 mm, 1.6 mm thick, four holes 103.8 x 68.8 mm apart, 3.1 mm from the edges (official KICKPI K5C V1.4 Six Views drawing, PDF and DXF, which gives the holes as 3.2 mm, and the K5C V1.4 PCB layout, DXF, which drills them 3.0 mm, from the KICKPI download centre). Coordinates are those of the top view of the Six Views drawing; the PCB layout shows the same board turned 180 degrees.",
+    "The KICKPI K11C V1.2 drawings (Six Views and PCB layout) have the same outline and holes, with the microSD slot also on top of the board at the l = L end, 50.4 to 66.5 mm from the s = 0 edge instead of 39.6 to 55.7 mm.",
+    "The microSD and SIM slots are on top of the board at the l = L end and the cards come out of that end, so there is no notch. Ethernet, two USB ports, the audio jack, USB-C and the DC jack stick out up to 1.3 mm past the s = 0 edge, so s = S faces the back plate. The infrared receiver and three buttons are at the l = 0 end.",
+    "The drawing gives 4 mm as the tallest part under the board, so the standoffs are 5 mm tall. They are 5 mm across, the size of the pad round each hole on the PCB layout: the nearest pad under the board is 2.81 mm from a hole centre. M2.5 screws fit both the 3.2 mm holes of the drawing and the 3.0 mm drill of the layout.",
+    "Two rows of three windows, 4.3 mm clear of the standoffs.",
+    "Parts: boxes round the parts in the top view of the Six Views drawing, with the heights of its side views, rounded to 0.01 mm. No official 3D model is published."
+  ],
+  "size": [110.0, 75.0],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=L",
+  "holes": [[3.1, 3.1], [3.1, 71.9], [106.9, 3.1], [106.9, 71.9]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 5.0, "d": 5.0, "pilot": 2.2, "screw": "M2.5"},
+  "windows": {"rows": [[9.9, 34.5], [40.5, 65.1]], "per_row": 3},
+  "parts": [
+    {"name": "PCB", "box": [0, 110.0, 0, 75.0, 0, 1.6]},
+    {"name": "Ethernet", "box": [8.46, 26.06, -1.27, 12.08, 1.6, 13.15]},
+    {"name": "USB", "box": [29.15, 43.79, -1.27, 10.03, 1.6, 9.05]},
+    {"name": "USB", "box": [46.73, 61.37, -1.27, 10.03, 1.6, 9.05]},
+    {"name": "Audio jack", "box": [65.21, 74.83, -1.26, 13.4, 1.6, 6.6]},
+    {"name": "USB-C", "box": [78.76, 87.7, -1.27, 6.38, 1.6, 4.86]},
+    {"name": "DC jack", "box": [92.26, 101.76, -1.27, 10.33, 1.6, 8.6]},
+    {"name": "microSD slot", "box": [94.68, 109.68, 39.58, 55.73, 1.6, 3.55]},
+    {"name": "SIM slot", "box": [95.09, 109.67, 18.88, 31.97, 1.6, 2.97]},
+    {"name": "Infrared receiver", "box": [-0.85, 4.05, 33.99, 39.74, 1.6, 7.9]},
+    {"name": "Buttons x3", "box": [-0.39, 3.91, 8.22, 23.69, 1.6, 6.1]}
+  ]
+}

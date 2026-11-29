@@ -3,7 +3,7 @@
 Notes for picking this project up and carrying on. The README says *what* is here; these notes say *why* it is the way it is and *what to do next*.
 Read these notes before you resume work.
 
-Last updated: 2026-11-20
+Last updated: 2026-11-29
 
 ---
 
@@ -51,7 +51,7 @@ Last updated: 2026-11-20
   - `fit-test-coupons.zip`: the six coupons with a `README.txt` and `LICENSE.txt`. They are for trying a clearance, not for mounting a board, so they are not in the board zips.
   - `viewer.html` and `SHA256SUMS`.
 - The README links to `https://github.com/koedame/sbc-frame-brackets/releases/latest/download/<board>.zip`, which follows the latest release. Keep board names, zip names and file names stable: renaming a board breaks its link, and people look for a file in the zip by its name.
-- A release holds at most 1000 files. With one zip per board there are 21 (18 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 432 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
+- A release holds at most 1000 files. With one zip per board there are 26 (23 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 552 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
 - `build_all.py` builds only what is asked for (`--board`, `--mount`, `--orient`, `--format`), so a change to one board does not need a full build.
 - `viewer.html` embeds three.js and opens without a network connection.
 - `viewer.html` includes the full three.js MIT license (`vendor/LICENSE-three.txt`) as an HTML comment, so the notice is not lost when `viewer.html` is copied on its own.
@@ -219,6 +219,11 @@ The grip had to stay as it is, every model had to print without supports and cle
 | `NanoKVMDesk` | 2.6 mm / 6.5 MPa | 2.8 mm / 6.8 MPa | 2.7 mm / 6.6 MPa | 2.9 mm / 6.8 MPa | 2.8 mm / 6.8 MPa | 2.6 mm / 6.5 MPa |
 | `NanoKVMLite` | 0.4 mm / 7.5 MPa | 9.0 mm / 32.0 MPa | 0.3 mm / 10.9 MPa | 6.4 mm / 32.1 MPa | 7.7 mm / 21.7 MPa | 0.3 mm / 7.0 MPa |
 | `Drive25` | 5.0 mm / 16.2 MPa | 16.8 mm / 28.9 MPa | 4.6 mm / 16.3 MPa | 17.3 mm / 33.3 MPa | 14.2 mm / 22.9 MPa | 4.1 mm / 13.3 MPa |
+| `K2B` | 2.4 mm / 12.3 MPa | 12.7 mm / 19.6 MPa | 2.0 mm / 7.7 MPa | 8.5 mm / 18.4 MPa | 12.1 mm / 18.1 MPa | 2.0 mm / 10.2 MPa |
+| `K5C` | 6.5 mm / 18.1 MPa | 23.6 mm / 27.0 MPa | 6.0 mm / 18.0 MPa | 23.3 mm / 26.8 MPa | 19.4 mm / 23.2 MPa | 5.1 mm / 14.7 MPa |
+| `K7C` | 5.2 mm / 15.2 MPa | 23.4 mm / 23.0 MPa | 4.5 mm / 11.1 MPa | 18.6 mm / 22.9 MPa | 21.0 mm / 20.0 MPa | 4.2 mm / 13.4 MPa |
+| `K8C` | 5.7 mm / 18.0 MPa | 23.2 mm / 22.3 MPa | 4.4 mm / 11.0 MPa | 18.3 mm / 22.2 MPa | 20.8 mm / 19.4 MPa | 4.4 mm / 13.6 MPa |
+| `K1Mini` | 5.6 mm / 14.7 MPa | 39.4 mm / 26.9 MPa | 5.1 mm / 14.5 MPa | 39.5 mm / 26.8 MPa | 33.8 mm / 24.1 MPa | 4.4 mm / 11.9 MPa |
 
   Deflection at the far edge / peak bending stress. The strength to compare with is 51 MPa for upright and shelf and 35 MPa for flat. The DIN rail versions come out about the same (for example 3.5 mm for `PiB` flat portrait and 15.8 mm for `ROCK5B` flat landscape). Upright portrait, the original orientation, is in the table for comparison.
 
@@ -513,6 +518,25 @@ From history 20 to v0.11.0, the lip on the cradle's s1 wall (the one away from `
 - `--check` passes for the cradle and all 24 `NanoKVMLite` models against the official 3D model (`--board-step`), as in history 20.
 - 432 models and one cradle, 21 release files.
 
+### History 27: KICKPI boards (2026-11-29)
+
+The maintainer asked for the KICKPI boards. Five brackets are added, for seven boards: `K2B` (K2B and K3B), `K5C` (K5C and K11C), `K7C`, `K8C` and `K1Mini`, each a definition in `boards/` with no code changes.
+
+- **Sources.** KICKPI's download centre links to a shared folder whose `1.Specifications` folder has mechanical drawings for 19 boards (section 7). Seven of them have a "Six Views" drawing (PDF and DXF): a top view with the outline of every part, those under the board in red, four side views with the heights of the parts, a 1.6 mm board, and the note that the tallest part is 16.5 mm on top and 4 mm under the board. With it comes the PCB layout (DXF), with the holes, the pads and the outlines of the parts. The Six Views drawing shows the board turned 180 degrees from the layout; the definitions use its top view. Its DXF has no dimension entities, so positions were read from the outlines of its blocks and compared with the layout and with the dimensions printed on the PDF. KICKPI publishes no 3D model.
+- **Only the boards with a Six Views drawing get a bracket.** For the others the drawings give the outline, the holes and the outlines of the parts, but not the board's thickness or the height of any part, so it is not known whether the parts under the board clear the standoffs. As the maintainer asked, they are left out:
+  - K1B, K4B and K10B have the K2B's outline and holes, K1, K3, K8 and K9 the K1 MINI's, and K2C the K5C's; K8D has the Raspberry Pi B's (85 x 56 mm, holes 58 x 49 mm apart). K7 (80 x 141 mm) matches none. Each has a PCB layout (DXF) and some a dimension drawing (PDF), nothing more.
+  - K7F and K12C: dimension drawings (PDF) without the hole diameters, the thickness or any heights.
+  - K7S and K12S are core boards for those two carrier boards, like Compute Modules.
+- **Boards that share a bracket.** The K3B V1.1 drawings have the K2B's outline and holes, and its microSD slot is under the board at the same end, within 0.8 mm of the K2B's. Its connectors differ (no HDMI, the audio jack on the long edge); the bracket is checked against the K2B's parts. The K11C V1.2 drawings have the K5C's outline and holes, with the microSD slot on top of the board at the same end, 10.8 mm further along it.
+- **Holes.** The Six Views drawing and the layout agree within 0.1 mm. `K2B`: 3.2 mm from the edges on both. `K5C` and `K7C`: 3.1 mm on the drawings. `K8C`: 3.5 mm on the layout, where the Six Views drawing labels 3.6 mm and its geometry gives 3.53 to 3.58 mm. `K1Mini`: 3.0 and 3.3 mm on the layout (135.06 x 72.9 mm apart), 3.02 and 3.29 to 3.41 mm in the Six Views geometry. The Six Views drawings give 3.2 mm holes, but the K5C V1.4 and K7C V1.2 layouts drill them 3.0 mm, so all five use M2.5 screws, which pass either and leave room for the 0.1 mm.
+- **Standoffs.** 5 mm tall: the drawings give 4 mm as the deepest part under the board (the microSD slots under the K2B, K7C and K8C are 1.85 to 1.95 mm), which leaves 1 mm. 5 mm across, the size of the pad round each hole: the nearest pads under the board on the layouts are 2.57 mm (K7C, a 1.27 mm square pad with no part outline round it) to 3.73 mm (K11C) from a hole centre.
+- **Edges.** On every board the Ethernet, USB, HDMI, audio and power connectors are along one long edge and stick out up to 1.3 mm (K2B, K5C, K7C) to 2.4 mm (K8C) past it, so the other long edge (`s` = S) faces the back plate. The microSD slot is under the board at a short end on the K2B, K7C and K8C, at `l` = 0, the end that faces the frame with the 17 mm gap in upright landscape and shelf portrait, and gets a notch; on top of the board at the other short end on the K5C, which needs no notch; and on top of the board at the long edge that faces the back plate on the K1 MINI, so in upright portrait and shelf landscape its card can only be changed with the board off, as on `OPi5Plus`. The K8C also has two USB-A ports and a USB-C port at its microSD end: in upright landscape their faces are 18.5 mm from the back plate (the 17 mm gap and the 1.5 mm they stick out), too close for a straight plug; in shelf portrait they are above the frame, and boxes run out 40 mm from them do not touch the bracket.
+- **Openings.** The notches are 15 mm deep and at least 2.5 mm from the standoffs, and the windows start 6 mm past them, as on `OPi5Pro` (history 15). The K7C's SIM slot, under the board next to the microSD slot, gets no notch: one over both would come within 1 mm of a standoff. On `K1Mini` the rows of windows are about 8 mm from the standoffs, not 4.3 mm as on the others: with 4.3 mm, a 10 N pull at the far edge in flat landscape gave 34.3 MPa, 98% of the strength across the layers, and with 8 mm 26.8 MPa (77%).
+- **Parts.** Boxes round the parts in the Six Views top view, with the heights from the side views: the height of the part's outline where it has one (up to 0.6 mm more than the dimension printed on the PDF), otherwise the printed dimension. Rounded to 0.01 mm.
+- `--check`: no overlap with the frame or the board and no unsupported area in all 120 models, every one held, and the DIN leaf springs bend freely in all 40 DIN models.
+- **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 39.5 mm (`K1Mini` flat landscape) and 27.0 MPa (`K5C` upright landscape). In flat landscape `K5C` and `K1Mini` reach 26.8 MPa, 77% of the strength across the layers. The DIN rail versions are within 0.1 mm of these.
+- 552 models and one cradle, 26 release files.
+
 ## 5. Current dimensions (main ones)
 
 See the constants in `sbc_brackets.py` for the details, and each board's definition in `boards/` for its own dimensions.
@@ -578,6 +602,14 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 | Sipeed NanoKVM-Desk (NanoKVM Pro) (`NanoKVMDesk`) | Official 3D models of the Desk unit from Sipeed's [download site](https://dl.sipeed.com/shareURL/KVM/KVM_Pro/1_3D): [`3D_KVM_PRO_DESK_plastic_20260508.step`](https://cn.dl.sipeed.com/KVM/KVM_Pro/1_3D/3D_KVM_PRO_DESK_plastic_20260508.step) (current units, plastic front shell) and [`3D_KVM_PRO_DESK_print_20260508.step`](https://cn.dl.sipeed.com/KVM/KVM_Pro/1_3D/3D_KVM_PRO_DESK_print_20260508.step) (earlier units, 3D-printed front shell); which bottom screws may be used for mounting, and their sizes, from the [NanoKVM-Desk quick start guide](https://wiki.sipeed.com/hardware/en/kvm/NanoKVM_Pro/desk_start.html) (rack mounting). Case 67.1 x 65.4 x 27.0 mm, rear screw holes (M2) 13.57 mm from the back and 22.55 and 42.38 mm from the side away from the thumbwheel (history 17) | High. Interference checked against both official 3D models. The thickness of the rubber feet is not published |
 | Sipeed NanoKVM Lite (`NanoKVMLite`) | The official [3D model of the Lite](https://cn.dl.sipeed.com/KVM/nanoKVM/HDK/04_3D_file/3D_NanoKVM_Lite.zip) (`NanoKVM Lite.step`) from Sipeed's [download site](https://dl.sipeed.com/shareURL/KVM/nanoKVM/HDK/04_3D_file), linked from the [NanoKVM wiki](https://wiki.sipeed.com/hardware/en/kvm/NanoKVM/introduction.html), and the LicheeRV Nano's dimension drawing `LicheeRV_Nano_70405_Dimension` (`LICHEE/LicheeRV_Nano` on the download site). Board 35.6 x 22.9 mm, held in a printed cradle (history 20) | High. Interference checked against the official 3D model of the Lite. The heatsink is not in it and its size is not published |
 | 2.5" SSD / HDD (`Drive25`) | SNIA [SFF-8201 Rev 3.4](https://members.snia.org/document/dl/25851) (2.5" Form Factor Drive Dimensions, 2018-01-19): outline, bottom mounting holes and the largest screw depth (A6, A4, A28, A29, A32, A41, A50, A51); [SFF-8223 Rev 2.7](https://members.snia.org/document/dl/25855) (2.5" Drive Form Factor with Serial Connector): where the SATA connector is. 100.45 x 69.85 mm, M3 holes 76.6 x 61.72 mm apart, screws at most 2.5 mm into the drive (history 24) | High for the outline, holes and connector (an industry specification every 2.5-inch drive is made to). Bottom holes are optional on drives 7 mm thick or less |
+| KICKPI K2B (`K2B`) | Official drawings from the `1.Specifications` folder linked from the [KICKPI download centre](https://doc.kickpi.com/products/download/download/): `K2B_V2.2(Six Views)` (PDF and DXF: top view with the parts' outlines, side views with their heights) and `K2B_V2.2(Top View)` (DXF, the PCB layout). 81 x 55 x 1.6 mm, 3.2 mm holes 74.6 x 48.6 mm apart, 3.2 mm from the edges; microSD under the board at a short end (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing, which gives the parts under the board only as 4 mm at most |
+| KICKPI K3B (`K2B`) | `K3B_V1.1(Six Views)` (PDF and DXF) and `K3B_V1.1(Top View)` (DXF) from the same folder. The K2B's outline and holes, and its microSD slot under the board within 0.8 mm of the K2B's (history 27) | High for the outline and holes. Checked against the K2B's parts |
+| KICKPI K5C (`K5C`) | `K5C_V1.4(Six Views)` (PDF and DXF), `K5C_V1.4(Top View)` (DXF) and `K5C_V1.2(Top View)` (PDF) from the same folder. 110 x 75 x 1.6 mm, holes 103.8 x 68.8 mm apart, 3.1 mm from the edges (3.2 mm on the drawing, drilled 3.0 mm on the layout); microSD and SIM on top of the board at a short end (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing |
+| KICKPI K11C (`K5C`) | `K11C_V1.2(Six View)` and `K11C_V1.2(Top View)` (PDF and DXF) from the same folder. The K5C's outline and holes, microSD on top of the board at the same end (history 27) | High for the outline and holes. Checked against the K5C's parts |
+| KICKPI K7C (`K7C`) | `K7C_V1.3(Six Views)` (PDF and DXF) and `K7C_V1.2(Top Views)` (DXF) from the same folder. 110 x 75 x 1.6 mm, holes 103.8 x 68.8 mm apart, 3.1 mm from the edges (3.2 mm on the drawing, drilled 3.0 mm on the layout); microSD and SIM under the board at a short end (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing |
+| KICKPI K8C (`K8C`) | `K8C_V1.0(Six Views)` and `K8C_V1.0(Top Views)` (PDF and DXF) from the same folder. 110 x 75 x 1.6 mm, 3.2 mm holes 103 x 68 mm apart, 3.5 mm from the edges; microSD under the board at a short end (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing |
+| KICKPI K1 MINI (`K1Mini`) | `K1_MINI_V2.1(Six Views)` (PDF and DXF) and `K1_MINI_V2.1(Top View)` (DXF) from the same folder. 141 x 79.5 x 1.6 mm, 3.2 mm holes 135 x 72.9 mm apart, 3.0 mm from the ends and 3.3 mm from the long edges; microSD on top of the board at a long edge (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing |
+| KICKPI K1, K1B, K2C, K3, K4B, K7, K8, K8D, K9, K10B, K7F, K12C (not added) | PCB layouts (DXF) and dimension drawings (PDF) from the same folder (history 27) | They give no board thickness and no heights of the parts, so the parts under the board cannot be checked against the standoffs (K7F and K12C: no hole diameters either) |
 | Sipeed NanoKVM Full (not added) | The official [3D model of its boards](https://cn.dl.sipeed.com/KVM/nanoKVM/HDK/04_3D_file/3D_RV_Nano_KVM_V1.rar), with no case, from the same [download site](https://dl.sipeed.com/shareURL/KVM/nanoKVM/HDK/04_3D_file) (history 17) | No 3D model or drawing of the case is published |
 | DIN rail TS35 | Vendor specifications (35 wide, 7.5 deep, 1 mm sheet). The 27 mm outer width of the hat's base is from two vendors' drawings (table below), as are the 1.5 mm side walls and 7.3 mm depth of the aluminium rails | High for width, depth, sheet thickness and the 27 mm base width. The tolerance of the base width has not been confirmed |
 
@@ -597,7 +629,7 @@ The centre key (`DIN_KEY_HALF`) sits in the hat's channel (between the inner fac
 
 - Take dimensions for new boards from the manufacturer's official 3D model or drawing. Do not place holes from memory or guesswork: for the VIM1S, the first guess ("rectangular pattern") was wrong.
 - Official 3D models and drawings are not included (`*.stp`, and `*.step` and `*.stl` at the top level, are excluded in `.gitignore`). To re-check interference, download them from the manufacturers' sites (links in the table above) and pass each with `--board-step` (unpack the Le Potato model first: `AML-S905X-CC-V1.0.stp`, and the Orange Pi 5 and 5 Plus RAR archives). The file name tells which bracket it belongs to (`official_models` in the board's definition).
-- Shapes converted from the official 3D models do not go into `viewer.html` either. `--board-step` is used only for interference checks, and the boards in the viewer are bare plates, because no notice allowing redistribution of the manufacturers' CAD data could be found (Khadas as of 2026-11-14; Radxa and Pine64 as of 2026-11-15; Libre Computer as of 2026-11-16; Orange Pi as of 2026-11-17). BeagleBoard.org publishes no 3D model, and its design files have no license file (as of 2026-11-16), so only dimensions read from them are used. The LattePanda 3D models are under CC BY 3.0 and the LattePanda Mu repository under the MIT license (as of 2026-11-16), which would allow redistribution with attribution; they are kept out all the same, so every board is handled the same way.
+- Shapes converted from the official 3D models do not go into `viewer.html` either. `--board-step` is used only for interference checks, and the boards in the viewer are bare plates, because no notice allowing redistribution of the manufacturers' CAD data could be found (Khadas as of 2026-11-14; Radxa and Pine64 as of 2026-11-15; Libre Computer as of 2026-11-16; Orange Pi as of 2026-11-17). KICKPI publishes no 3D model; its drawings stay out of the repository too, and only dimensions read from them are used. BeagleBoard.org publishes no 3D model, and its design files have no license file (as of 2026-11-16), so only dimensions read from them are used. The LattePanda 3D models are under CC BY 3.0 and the LattePanda Mu repository under the MIT license (as of 2026-11-16), which would allow redistribution with attribution; they are kept out all the same, so every board is handled the same way.
 
 ## 8. Test print log
 
@@ -632,6 +664,8 @@ The material used for the prints and which direction was loose (front-back, up-d
 - [ ] Print `NanoKVMLite` and its cradle and try them with a NanoKVM Lite: how hard the board snaps in and comes out, whether the lips hold it upside down and in the flat orientations, whether Sipeed's heatsink fits under the board, and right-angle plugs at the end that faces the frame in upright landscape and shelf portrait (history 20)
 - [ ] Print `Drive25` and try it with a 2.5-inch drive: M3 x 8 screws through the 3.4 mm holes of the standoffs and the 3 mm holes of the version without standoffs, whether the drive sits flat on the four 6 mm standoffs, and plugging in a SATA cable in flat landscape and shelf landscape, where the plug pushes along the rail (history 24)
 - [ ] Sipeed NanoKVM Full: add it if Sipeed publishes a 3D model or drawing of its case (history 17)
+- [ ] Print the KICKPI brackets (`K2B`, `K5C`, `K7C`, `K8C`, `K1Mini`) and try them with the boards: the parts under the board on the 5 mm standoffs (only the 4 mm limit on the drawings is known, no 3D model), M2.5 screws in the 2.2 mm pilot holes and in the 3 mm holes of the version without standoffs, the K3B on `K2B` and the K11C on `K5C`, and how far the long `K1Mini` plate bends (history 27)
+- [ ] The other KICKPI boards (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): add them if KICKPI publishes a Six Views drawing or a 3D model, with the board's thickness and the heights of the parts under it (history 27)
 - [x] LattePanda Mu Mini Carrier (DFR1293): the module and cooler hang about 29 mm under the carrier. Tall standoffs or an opening for the cooler? → not made for now, the maintainer's decision (2026-11-17, history 12)
 - [ ] Print `N2Plus` and `M1` and try them on the heatsinks: the 5 mm tops of the standoffs between the side wall and the fin (0.4 mm to spare), the M3 x 16 screws through the 3.4 mm holes into the 3 mm base, and round spacers no more than 5 mm across with the version without standoffs (history 13)
 - [x] Reduce the `PiB` board holes from two sets (8 holes) to one set? → one set, the maintainer's decision (history 18). Mounting the bracket upside down puts the ports the other way
@@ -661,7 +695,7 @@ The material used for the prints and which direction was loose (front-back, up-d
 6. To publish the files, push the next version tag on `main` once the pull request is merged (one minor version up from the latest release, which `gh release view` shows: `git tag v0.<n>.0 && git push origin v0.<n>.0`); the workflow builds every model, packs them with `pack_release.py` (section 3) and attaches the files to that release. Then check that every file the README links to is in the release.
 7. Update sections 8 and 9 and the "last updated" date of these notes.
 
-### Reference volumes (as of 2026-11-18, cm3)
+### Reference volumes (as of 2026-11-29, cm3)
 
 Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs` version. The parts that are not brackets, such as the NanoKVM Lite's cradle, are in the last table by their whole model names.
 
@@ -687,6 +721,11 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoKVMDesk | 16.555 | 16.844 | 17.198 | 17.487 | 16.648 | 16.937 |
 | NanoKVMLite | 6.201 | 6.834 | 6.731 | 7.364 | 6.237 | 6.870 |
 | Drive25 | 17.628 | 17.839 | 18.271 | 18.482 | 17.721 | 17.932 |
+| K1Mini | 26.219 | 26.580 | 26.862 | 27.223 | 26.312 | 26.672 |
+| K2B | 13.485 | 13.846 | 14.128 | 14.489 | 13.578 | 13.939 |
+| K5C | 18.583 | 18.943 | 19.226 | 19.586 | 18.675 | 19.036 |
+| K7C | 20.047 | 20.408 | 20.690 | 21.051 | 20.140 | 20.501 |
+| K8C | 20.173 | 20.534 | 20.816 | 21.177 | 20.266 | 20.627 |
 
 **Upright landscape (`_upright-landscape`)**
 
@@ -710,6 +749,11 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoKVMDesk | 16.480 | 16.769 | 17.123 | 17.412 | 16.573 | 16.862 |
 | NanoKVMLite | 5.919 | 6.552 | 7.040 | 7.672 | 6.448 | 7.080 |
 | Drive25 | 16.280 | 16.491 | 16.923 | 17.134 | 16.373 | 16.584 |
+| K1Mini | 23.510 | 23.871 | 24.153 | 24.514 | 23.603 | 23.964 |
+| K2B | 14.299 | 14.660 | 14.890 | 15.251 | 14.375 | 14.736 |
+| K5C | 17.041 | 17.402 | 17.684 | 18.045 | 17.134 | 17.494 |
+| K7C | 21.230 | 21.591 | 21.873 | 22.234 | 21.323 | 21.683 |
+| K8C | 21.344 | 21.704 | 21.987 | 22.347 | 21.436 | 21.797 |
 
 **Flat portrait (`_flat-portrait`)**
 
@@ -733,6 +777,11 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoKVMDesk | 16.183 | 16.346 | 15.898 |
 | NanoKVMLite | 6.044 | 6.207 | 6.203 |
 | Drive25 | 19.079 | 19.242 | 18.794 |
+| K1Mini | 29.027 | 29.190 | 28.742 |
+| K2B | 13.445 | 13.608 | 13.160 |
+| K5C | 20.650 | 20.813 | 20.365 |
+| K7C | 21.531 | 21.694 | 21.246 |
+| K8C | 21.656 | 21.819 | 21.371 |
 
 **Flat landscape (`_flat-landscape`)**
 
@@ -756,6 +805,11 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoKVMDesk | 16.096 | 16.259 | 15.811 |
 | NanoKVMLite | 4.529 | 5.650 | 5.058 |
 | Drive25 | 16.950 | 17.113 | 16.665 |
+| K1Mini | 25.100 | 25.263 | 24.815 |
+| K2B | 13.162 | 13.325 | 12.877 |
+| K5C | 18.312 | 18.475 | 18.027 |
+| K7C | 20.118 | 20.281 | 19.833 |
+| K8C | 20.213 | 20.376 | 19.928 |
 
 **Shelf portrait (`_shelf-portrait`)**
 
@@ -779,6 +833,11 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoKVMDesk | 16.481 | 17.602 | 17.273 |
 | NanoKVMLite | 6.616 | 7.736 | 7.407 |
 | Drive25 | 17.998 | 19.118 | 18.790 |
+| K1Mini | 26.322 | 27.443 | 27.114 |
+| K2B | 14.608 | 15.728 | 15.400 |
+| K5C | 19.266 | 20.386 | 20.058 |
+| K7C | 22.822 | 23.943 | 23.614 |
+| K8C | 22.935 | 24.056 | 23.727 |
 
 **Shelf landscape (`_shelf-landscape`)**
 
@@ -802,6 +861,11 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoKVMDesk | 16.540 | 17.660 | 17.332 |
 | NanoKVMLite | 6.219 | 7.339 | 7.011 |
 | Drive25 | 18.502 | 19.622 | 19.294 |
+| K1Mini | 27.687 | 28.807 | 28.479 |
+| K2B | 14.466 | 15.587 | 15.258 |
+| K5C | 19.940 | 21.060 | 20.732 |
+| K7C | 21.545 | 22.666 | 22.337 |
+| K8C | 21.629 | 22.750 | 22.421 |
 
 **Other parts**
 

@@ -1,0 +1,29 @@
+{
+  "title": "KICKPI K7C",
+  "notes": [
+    "110 x 75 mm, 1.6 mm thick, four holes 103.8 x 68.8 mm apart, 3.1 mm from the edges (official KICKPI K7C V1.3 Six Views drawing, PDF and DXF, which gives the holes as 3.2 mm, and the K7C V1.2 PCB layout, DXF, which drills them 3.0 mm, from the KICKPI download centre). Coordinates are those of the top view of the Six Views drawing; the PCB layout shows the same board turned 180 degrees.",
+    "l = 0 is the microSD end: the slot is under the board, 0 to 14.9 mm from that end and 37.8 to 54.0 mm from the s = 0 edge, next to the SIM slot, also under the board, 55.0 to 68.1 mm from the s = 0 edge. The infrared receiver and three buttons are at this end too. Ethernet, two USB ports, HDMI and USB-C stick out up to 1.3 mm past the s = 0 edge, so s = S faces the back plate.",
+    "The drawing gives 4 mm as the tallest part under the board (the microSD slot is 1.85 mm), so the standoffs are 5 mm tall. They are 5 mm across, the size of the pad round each hole on the PCB layout: the nearest pad under the board is 2.57 mm from a hole centre. M2.5 screws fit both the 3.2 mm holes of the drawing and the 3.0 mm drill of the layout.",
+    "The opening that runs out past l = 0 is the microSD notch, 15 mm deep. The SIM slot gets none: a notch wide enough for both would come within 1 mm of the standoff at l = 3.1, s = 71.9. The windows are clear of the standoffs and start 6 mm past the notch, as on OPi5Pro.",
+    "Parts: boxes round the parts in the top view of the Six Views drawing, with the heights of its side views, rounded to 0.01 mm. No official 3D model is published."
+  ],
+  "size": [110.0, 75.0],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=0",
+  "holes": [[3.1, 3.1], [3.1, 71.9], [106.9, 3.1], [106.9, 71.9]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 5.0, "d": 5.0, "pilot": 2.2, "screw": "M2.5"},
+  "openings": [[-4.0, 15.0, 37.5, 54.5], [21.0, 44.6, 9.9, 34.5], [50.6, 74.3, 9.9, 34.5], [80.3, 104.0, 9.9, 34.5], [21.0, 44.6, 40.5, 65.1], [50.6, 74.3, 40.5, 65.1], [80.3, 104.0, 40.5, 65.1]],
+  "parts": [
+    {"name": "PCB", "box": [0, 110.0, 0, 75.0, 0, 1.6]},
+    {"name": "Ethernet", "box": [7.42, 25.02, -1.28, 12.07, 1.6, 13.15]},
+    {"name": "USB", "box": [26.78, 42.78, -0.68, 14.13, 1.6, 9.25]},
+    {"name": "USB", "box": [45.26, 59.76, -0.52, 13.68, 1.6, 9.15]},
+    {"name": "HDMI", "box": [63.46, 78.46, -1.2, 10.65, 1.6, 7.63]},
+    {"name": "USB-C", "box": [84.78, 93.72, -0.9, 6.75, 1.6, 4.86]},
+    {"name": "Infrared receiver", "box": [-0.95, 3.95, 24.02, 29.77, 1.6, 7.9]},
+    {"name": "Buttons x3", "box": [-0.53, 3.92, 9.13, 23.09, 1.6, 6.1]},
+    {"name": "microSD slot (under)", "box": [-0.15, 14.85, 37.8, 53.95, -1.85, 0]},
+    {"name": "SIM slot (under)", "box": [0.3, 14.88, 55.02, 68.11, -1.37, 0]}
+  ]
+}
