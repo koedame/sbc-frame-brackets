@@ -19,10 +19,12 @@ What a release holds, and why it is cut this way:
 
 Every file in --models has to end up in exactly one of these, and every model build_all.py makes has to be there, or nothing is
 written (exit 1). layout() is the one place the folders are decided.
+Before that, check_vendor.py checks that the three.js in vendor/, which viewer.html embeds, is the files npm publishes.
 """
 import argparse, os, sys, zipfile
 import sbc_brackets as sb
 import build_all as ba
+import check_vendor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = "https://github.com/koedame/sbc-frame-brackets"
@@ -125,6 +127,7 @@ def main():
     ap.add_argument("--out", default=os.path.join(HERE, "dist"), help="where to write the release files (must not exist or be empty)")
     ap.add_argument("--version", default="(unreleased build)", help="the version to name in the README.txt of each zip")
     a = ap.parse_args()
+    check_vendor.main()
     archives = layout()
     have = set(os.listdir(a.models))
     want = [f for files in archives.values() for f in files.values()] + ["viewer.html"]
