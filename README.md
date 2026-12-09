@@ -522,7 +522,7 @@ With Claude Code, the [`sbc-frame-brackets` skill](skills/sbc-frame-brackets/SKI
 | `checks_time.py` | Print time estimate |
 | `checks_overlap.py` | Overlaps for the interference, retention and leaf spring checks, measured both by OpenCascade and from triangle meshes: the volume shared by two solids, and the area of surface inside the bracket for the parts of an official 3D model that are only surfaces |
 | [`skills/sbc-frame-brackets/`](skills/sbc-frame-brackets/SKILL.md) | Claude skill: hands over the download links for a supported board, or adds a new board and builds only the files needed |
-| `.github/workflows/build.yml` | Builds and checks every model on pull requests that change the generator, and attaches one zip per bracket, the fit test coupons and the viewer to the release when a version tag is pushed |
+| `.github/workflows/build.yml` | Builds and checks every model on pull requests that change the generator, and, when such a change reaches `main`, publishes the next release with one zip per bracket, the fit test coupons and the viewer attached |
 | `vendor/` | three.js r128 (MIT license, `vendor/LICENSE-three.txt`), unchanged from the `three` 0.128.0 package on npm |
 | `check_vendor.py` | Checks that the files in `vendor/` are byte for byte those of the `three` 0.128.0 package on npm. `pack_release.py` runs it first, so the workflow checks it on pull requests and before a release |
 | `models/` | Default output directory. Not committed: the generated files are attached to the releases instead |
