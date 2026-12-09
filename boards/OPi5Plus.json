@@ -37,5 +37,6 @@
   ],
   "official_models": {
     "OPI-5PLUS-PCBA.stp": {"tilt": 180, "rotate": 90, "centre": [0.0, 0.0], "underside": -6.8}
-  }
+  },
+  "screwless": {"hole": 3.2, "claws": [3.0, 37.0], "clip_edge": "l=L", "clips": [10.0, 21.0]}
 }

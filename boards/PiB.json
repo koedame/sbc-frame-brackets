@@ -7,7 +7,8 @@
     "The Libre Computer AML-S905X-CC (Le Potato) PCB is 84 x 56 mm in its official 3D model, 1 mm shorter at the port end; its 3.0 mm holes are 3.5 mm from the microSD end and the long edges, as on the Raspberry Pi. Its PCB spans x 0-84, so 41.5 is the centre of the 85 mm outline.",
     "l = 0 is the microSD end, s = S the GPIO-header edge, which faces the back plate. USB and LAN are at the l = L end.",
     "One set of holes, 3.5 mm from the microSD end, which puts the ports at the bottom in upright portrait. Mounting the bracket upside down puts them at the top. A second set 20 mm further along, for the board turned round, was dropped as the maintainer decided (2026-11-17).",
-    "The opening at the microSD end is the notch for the card (19 mm deep). The one at the other end was the notch for the board turned round and is left as a lightening opening under the USB and LAN ports. The windows keep clear of the standoffs."
+    "The opening at the microSD end is the notch for the card (19 mm deep). The one at the other end was the notch for the board turned round and is left as a lightening opening under the USB and LAN ports. The windows keep clear of the standoffs.",
+    "Screwless: claws at l = 3 and 82 on the GPIO edge, beyond both ends of the header, which takes no plug from that edge (plug false; the solid of the Le Potato's header in its official 3D model lies within it), and clips at l = 66.5 and 79 on the opposite edge, beyond the Le Potato's last connector there in its official 3D model (l = 58.2). The ports along that edge of the other boards are not in the parts, so only the Le Potato's were checked."
   ],
   "size": [85.0, 56.0],
   "frame_edge": "s=S",
@@ -19,8 +20,9 @@
   "parts": [
     {"name": "PCB", "box": [0, 85.0, 0, 56.0, 0, 1.6]},
     {"name": "USB / LAN", "box": [64, 87, 2, 54, 1.6, 17.6]},
-    {"name": "GPIO header", "box": [7, 58, 49, 54.5, 1.6, 10.1]}
+    {"name": "GPIO header", "box": [7, 58, 49, 54.5, 1.6, 10.1], "plug": false}
   ],
+  "screwless": {"hole": 2.7, "claws": [3.0, 82.0], "clips": [66.5, 79.0]},
   "official_models": {
     "AML-S905X-CC-V1.0.stp": {"rotate": 180, "centre": [41.5, 28.0], "underside": 0.0}
   }

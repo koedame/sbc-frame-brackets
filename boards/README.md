@@ -30,9 +30,10 @@ All lengths are in mm, in the board's own **top view**: you look at the side tha
 | `standoffs` | yes | Integrated standoffs (bosses) of the `_standoffs` version, see below |
 | `openings` | no | `[[l0, l1, s0, s1], ...]`, rectangles cut through the plate, with 3 mm corner radius. Let one start 4 mm outside the outline (`-4`, or `L + 4`) to make a notch open at that edge, for example 11 to 15 mm deep so that a finger reaches a microSD card under the board, or for a connector under the board. Keep openings clear of the standoffs |
 | `windows` | no | `{"rows": [[s0, s1], ...], "per_row": 3}`: rows of lightening windows. Each row has `per_row` windows between `l = 6` and `l = L - 6`, 6 mm apart. Keep the rows clear of the standoffs |
-| `parts` | yes | `[{"name": "...", "box": [l0, l1, s0, s1, h0, h1]}, ...]`: the board, simplified to boxes. Include the PCB itself, `[0, L, 0, S, 0, <thickness>]`, and everything that comes near the bracket: parts under the board, connectors that stick out past the edges, the microSD card. The parts do not change the bracket; `--check` reports any overlap with it as a failure, and the viewer shows them |
+| `parts` | yes | `[{"name": "...", "box": [l0, l1, s0, s1, h0, h1]}, ...]`: the board, simplified to boxes. Include the PCB itself, `[0, L, 0, S, 0, <thickness>]`, and everything that comes near the bracket: parts under the board, connectors that stick out past the edges, the microSD card. The parts do not change the bracket; `--check` reports any overlap with it as a failure, and the viewer shows them. Add `"plug": false` to a part that reaches an edge but takes no plug from that side, such as a pin header, so that the screwless version's claws and clips may stand beside it (see `screwless`) |
 | `official_models` | no | The manufacturer's 3D models this board fits, used by `--board-step` instead of `parts`, see below |
 | `cradle` | no | For a board with no mounting holes: a cradle the board snaps into, which is what sits on the standoffs, see below |
+| `screwless` | yes, unless there is a `cradle` | How the `_screwless` version holds the board without screws, or why there is none, see below |
 
 ### `standoffs`
 
@@ -65,6 +66,29 @@ With a cradle, `size`, `holes` and `standoffs` are the cradle's, and `build_all.
 | `lip` | The lip at each side wall that snaps over the parts along the long edges: from `l[0]` to `l[1]` (keep it short and in the middle, where the walls bend most), over parts whose top is at `top`, reaching `over` in from the edge. It is 45 degrees above and below, so it prints without supports and lets the board out when pulled |
 
 The walls bend outwards between the end stops to let the board in: the longer the board and the less `over`, the easier. `--check` checks the cradle too (overlap with the board, unsupported areas), and the brackets against the board and the cradle.
+
+### `screwless`
+
+```json
+"screwless": {"hole": 2.7, "claws": [3.0, 82.0], "clips": [66.5, 79.0]}
+```
+
+The `_screwless` version (upright orientations only) holds the board with no screws. Rigid claws along `frame_edge` and elastic clips along another edge reach over the board's edge, and short pins on the standoffs go into its holes so that it cannot slide. Tilt the board in under the claws, then press it down at the clips until they click over it. The claws and clips stand just past the board outline, on tabs that widen the plate under them.
+
+| Field | What it is |
+|---|---|
+| `hole` | Diameter of the board's smallest mounting hole. The pins are 0.3 mm narrower (0.5 mm for a short pin) |
+| `claws` | `[l, ...]`, the centres of the rigid claws along `frame_edge`, from 3 to `L - 3` (they are 6 mm wide) |
+| `clips` | The centres of the elastic clips along `clip_edge`: `l` along a long edge, `s` along a short end, at least 3 mm from either end |
+| `clip_edge` | Optional. `"s=S"` or `"s=0"`, the long edge opposite `frame_edge` (the default), or the short end that does not face the frame in upright landscape (`"l=0"` when `frame_edge` is `"s=0"`, `"l=L"` when it is `"s=S"`) |
+| `grip` | Optional. The name of the part the claws and clips reach over, when it is not the `PCB`: the heatsink of a board held by its heatsink, the drive itself |
+| `pins` | Optional. `[[l, s], ...]`, the standoffs that get a pin, when not all of them do; `[]` for none. A pin near the claws is made shorter, as the board's hole swings over it when the board tilts in, and a pin that would be shorter than 0.6 mm is left out |
+| `side_pin_h` | Optional. For something with screw holes in its sides, such as a drive: the height of their centres. The claws and clips then become stiff and springy posts beside it, each with a pin that goes into a side hole |
+| `none` | `{"none": "<why>"}` and nothing else: there is no screwless version of this board, for the reason given |
+
+Put the claws and clips where nothing comes out of the edge. In front of every part that reaches an edge (within 1 mm of it or past it) but does not run along most of it, the space beyond the edge is kept for a plug, a card or a finger: 3 mm bigger than the part all round and 30 mm deep past it. No claw, clip or tab may reach into it. Parts with `"plug": false` have no such zone. With `--board-step`, a solid of the manufacturer's 3D model that is within 1 mm of an edge and at least 5 mm along it counts as a part that reaches the edge too, unless it lies within a part with `"plug": false` or within the thickness of the PCB (a pad round a hole).
+
+The standoffs of the screwless version are taller than those of the other versions when the clips need the length: they are raised in 0.5 mm steps until the clips bend no more than 0.58 %. `--check` reports, for every screwless model, whether the board is located (moved 0.5 mm along its plane, it hits the bracket), whether it is held down (lifted 0.3 mm, it touches every claw, clip and post), the overlap of the claws, clips and tabs with the plug zones (must be 0) and the clip strain.
 
 ### `official_models`
 

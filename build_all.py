@@ -9,7 +9,11 @@ Usage:
                                                # that the bracket is held (moved 0.3 mm forward, up or down, it hits the frame) and that flat head
                                                # screws stay below the back of the flat plates, and that every extrude() in the
                                                # scripts names its direction; for DIN rail
-                                               # against steel and aluminium rails, and whether the leaf springs can bend far enough to push on
+                                               # against steel and aluminium rails, and whether the leaf springs can bend far enough to push on;
+                                               # for a screwless version, that the board moved 0.5 mm along its plane hits the bracket (located),
+                                               # that lifted 0.3 mm it still touches every claw, clip and side post (held down: at least
+                                               # 0.001 mm3, as a side pin touches only on a corner), that the claws, clips and the tabs under them
+                                               # keep out of the plug zones, and the strain of the clips
                                                # (exit 1 if a check fails)
   python build_all.py --check --board-step vim1s-pcba-3d-v11.stp --board-step ROCK5B_v1.42_3D.step
                                                # check against the boards' official 3D models (not put in viewer.html)
@@ -29,12 +33,16 @@ FORMATS = ["3mf", "stl", "step", "viewer"]
 BED = 256.0                                   # size of the build plate the 3MF and STL are placed on (centred)
 RETAIN_D = 0.3                                # retention: moved this far forward, up or down, the bracket must hit what it is on
 RETAIN = {"forward": (0, RETAIN_D, 0), "up": (RETAIN_D, 0, 0), "down": (-RETAIN_D, 0, 0)}
+LOCATE_D = 0.5
+HELD_MIN = 0.001
+LOCATE = {"+x": (LOCATE_D, 0, 0), "-x": (-LOCATE_D, 0, 0), "+y": (0, LOCATE_D, 0), "-y": (0, -LOCATE_D, 0)}
 
 
-def model_id(B, series, spacer, orient=sb.UPRIGHT):
-    """PiB_2020_upright-portrait, PiB_2020_upright-portrait_standoffs, PiB_2020_flat-portrait, ...: every part of the name is
-    always there, so the files of one mount sort and read as a list of orientations"""
-    return f"{B.name}_{sb.mount_tag(series)}_{orient}" + ("_standoffs" if spacer else "")
+def model_id(B, series, spacer, orient=sb.UPRIGHT, screwless=False):
+    """PiB_2020_upright-portrait, PiB_2020_upright-portrait_standoffs, PiB_2020_upright-portrait_screwless,
+    PiB_2020_flat-portrait, ...: every part of the name is always there, so the files of one mount sort and read as a list of
+    orientations"""
+    return f"{B.name}_{sb.mount_tag(series)}_{orient}" + ("_standoffs" if spacer else "") + ("_screwless" if screwless else "")
 
 
 def on_plate(shape):
@@ -150,22 +158,30 @@ def main():
                 failed.append(n)
         print(line)
         boards_chk[B.name] = [(lab, gs + [B.cradle_placed()]) for lab, gs in boards_chk[B.name]]   # the brackets must clear it too
-    for B, orient, series, spacer in [(B, o, se, sp) for B in boards for o in a.orient for se in a.mount for sp in (False, True)
-                                       if o in sb.SPACER_ORIENTS or not sp]:   # flat and shelf: no integrated standoffs
-        n = model_id(B, series, spacer, orient)
+    for B, orient, series, spacer, screwless in [(B, o, se, sp, sl) for B in boards for o in a.orient for se in a.mount
+                                                  for sp, sl in sb.variants(B, o)]:
+        n = model_id(B, series, spacer, orient, screwless)
         M = sb.place(B, orient, series)
-        gk = B.name if orient == sb.UPRIGHT else f"{B.name}_{sb.mount_tag(series)}_{orient}"   # board shown with this model
+        Bs = B.screwless_board() if screwless else B
+        gk = ((B.name if orient == sb.UPRIGHT else f"{B.name}_{sb.mount_tag(series)}_{orient}")   # board shown with this model
+              + ("_screwless" if screwless else ""))
+        cradle = B.cradle() and not screwless
         if viewer and gk not in ghosts:
-            ghosts[gk] = mesh(Compound([M * B.ghost()]), 0.3)
-            if B.cradle():
+            ghosts[gk] = mesh(Compound([M * Bs.ghost()]), 0.3)
+            if cradle:
                 cradles[gk] = mesh(M * B.cradle_placed())
-        s = B.bracket(series, spacer, orient)
+        s = B.bracket(series, spacer, orient, screwless)
         write(s, a.format, a.out, n)
         bb = s.bounding_box()
+        strain = B.screwless_strain() if screwless else None
         m = dict(id=n, name=B.name, title=B.title, series=series, mount=sb.mount_label(series), spacer=spacer,
-                 orient=orient, orient_label=sb.ORIENTS[orient], ghost=gk, cradle=f"{B.name}_cradle" if B.cradle() else None,
+                 orient=orient, orient_label=sb.ORIENTS[orient], ghost=gk, cradle=f"{B.name}_cradle" if cradle else None,
                  size=[round(x, 1) for x in (bb.size.X, bb.size.Y, bb.size.Z)], vol=round(s.volume / 1000, 1), min=None,
-                 hole_d=B.hole_d, boss=(dict(B.standoffs, n=len(B.spacer_xy())) if spacer else None))
+                 hole_d=B.hole_d, boss=(dict(B.standoffs, n=len(B.spacer_xy())) if spacer else None),
+                 screwless=(dict(h=Bs.standoffs["h"], d=B.standoffs["d"], n=len(B.standoff_at), cradle=bool(B.cradle_def),
+                                 pins=0 if B.cradle_def else len(B.pins()), claws=len(B.screwless_def.get("claws", [])),
+                                 clips=len(B.screwless_def.get("clips", [])), side="side_pin_h" in B.screwless_def,
+                                 strain=strain and round(strain[2] * 100, 2)) if screwless else None))
         line = f"{n:40s} size {m['size']} mm  volume {m['vol']} cm3"
         if a.check:
             hit_frame = []; loose = []; doubts = []
@@ -174,7 +190,11 @@ def main():
                 loose += [f"{d} on the {lab}" for d, v in RETAIN.items()
                           if round(co.common_volume(Pos(*v) * s, fr, doubts, f"moved {d} on the {lab}"), 2) <= 0]
             hits = []; bad = any(round(v, 2) > 0 for v in hit_frame) or len(s.solids()) != 1 or bool(loose)
-            for lab, gs in boards_chk[B.name]:
+            dh = Bs.standoffs["h"] - B.standoffs["h"]
+            chk = boards_chk[B.name] if not screwless else (
+                [(lab, [sb.moved(Pos(0, 0, dh), g) for g in gs]) for lab, gs in official[B.name]] if B.name in official
+                else [("board", [B.screwless_ghost()])])
+            for lab, gs in chk:
                 v, ar = overlap(s, [sb.moved(M, g) for g in gs], doubts, lab)
                 hits.append(f"{lab} overlap {v:.2f} mm3" + ("" if all(g.solids() for g in gs) else f" + {ar:.2f} mm2 of surface"))
                 bad |= round(v, 2) > 0 or round(ar, 2) > 0
@@ -182,6 +202,22 @@ def main():
                 v, _ = overlap(s, [M * h for h in B.flat_heads()], doubts, "flat head screws")
                 hits.append(f"flat head screws overlap {v:.2f} mm3")
                 bad |= round(v, 2) > 0
+            if screwless:
+                gd = B.screwless_ghost()
+                free = [d for d, v in LOCATE.items()
+                        if round(co.common_volume(s, M * Pos(*v) * gd, doubts, f"board moved {d}"), 2) <= 0]
+                hooks = B.screwless_hooks()
+                slack = [nm for nm, f in hooks
+                         if co.common_volume(M * f, M * Pos(0, 0, RETAIN_D) * gd, doubts, f"board lifted at the {nm}") < HELD_MIN]
+                zones = [M * z for _, z in B.screwless_zones([sb.moved(Pos(0, 0, dh), g).bounding_box()
+                                                              for _, gs in official.get(B.name, []) for g in gs])]
+                tabs = B.screwless_features()[0]
+                plug = sum(overlap(M * f, zones, doubts, "plug zones")[0] for f in tabs + [f for _, f in hooks]) if zones else 0.0
+                hits.append(("located" if not free else f"not located: the board moves {LOCATE_D} mm " + ", ".join(free))
+                            + ("  held down" if not slack else f"  not held down: lifted {RETAIN_D} mm it clears the " + ", ".join(slack))
+                            + f"  plug zones overlap {plug:.2f} mm3"
+                            + (f"  clip strain {strain[2]:.2%} (root {strain[0]} mm, tip {strain[1]} mm)" if strain else ""))
+                bad |= bool(free) or bool(slack) or round(plug, 2) > 0 or bool(strain and strain[2] > sb.STRAIN_MAX)
             hit_board = "  ".join(hits)
             unsup = cp.unsupported(s)[0]
             bad |= unsup > 0

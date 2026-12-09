@@ -4,7 +4,8 @@
     "100.2 x 74.25 mm, four 3.5 mm holes 93.15 x 49 mm apart, 3.55 mm from the GPIO-side edge (official 2D drawings and 3D models of the ROCK 5B v1.42 and ROCK 5B+ v1.2).",
     "s = 0 is the GPIO-side edge, which faces the back plate. The microSD card sticks out past it, under the board, beside the frame.",
     "Standoffs 8 mm tall: parts under the 5B+ reach 5.4 mm below the board, and the 5B's microSD card sits under it. 5.4 mm across: a part under the 5B+ is 3.1 mm from a hole centre.",
-    "Two rows of windows, clear of the standoffs."
+    "Two rows of windows, clear of the standoffs.",
+    "Screwless: one claw, at l = 97 on the GPIO edge. Along that edge the ROCK 5B's microSD card sticks out under the board at l = 8.8 to 19.8 (official 3D model), two connectors stand at l = 26.6 to 35.5 and the GPIO header runs from about l = 42 to 94, so the only other place, l = 3, comes 0.2 mm inside the 3 mm kept round the card. The two clips are on the l = 0 end, at s = 24 and 62; with the standoffs under all four holes, three hooks hold the board."
   ],
   "size": [100.2, 74.25],
   "frame_edge": "s=0",
@@ -19,5 +20,6 @@
   "official_models": {
     "ROCK5B_v1.42_3D.step": {"rotate": 180, "centre": [-6.896, 94.691], "underside": -1.5},
     "rock5bp_pcba_3d_V1_2_20250314.stp": {"rotate": 0, "centre": [47.097, 37.121], "underside": -1.6}
-  }
+  },
+  "screwless": {"hole": 3.5, "claws": [97.0], "clip_edge": "l=0", "clips": [24.0, 62.0]}
 }

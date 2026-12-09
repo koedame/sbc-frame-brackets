@@ -25,5 +25,6 @@
     {"name": "Buttons x3", "box": [-0.53, 3.92, 9.13, 23.09, 1.6, 6.1]},
     {"name": "microSD slot (under)", "box": [-0.15, 14.85, 37.8, 53.95, -1.85, 0]},
     {"name": "SIM slot (under)", "box": [0.3, 14.88, 55.02, 68.11, -1.37, 0]}
-  ]
+  ],
+  "screwless": {"hole": 3.0, "claws": [3.0, 107.0], "clip_edge": "l=L", "clips": [10.0, 40.0]}
 }

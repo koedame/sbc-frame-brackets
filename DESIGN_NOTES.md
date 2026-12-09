@@ -3,7 +3,7 @@
 Notes for picking this project up and carrying on. The README says *what* is here; these notes say *why* it is the way it is and *what to do next*.
 Read these notes before you resume work.
 
-Last updated: 2026-11-29
+Last updated: 2026-12-10
 
 ---
 
@@ -27,11 +27,12 @@ Last updated: 2026-11-29
 | Six orientations for every board and mount: upright, flat and shelf, each in portrait and landscape. The grip is the same in all of them | The maintainer asked for the other five (2026-11-15, history 8) |
 | The centre of the bracket is at the height of the frame centre | Maintainer's instruction |
 | Can be mounted upside down (the grip is identical top and bottom) | Maintainer's instruction |
-| The front plate does not stick out beyond the board outline | Maintainer's instruction |
+| The front plate does not stick out beyond the board outline, except for the tabs under the claws and clips of the screwless versions | Maintainer's instruction. The screwless versions, which the maintainer asked for, hold the board with claws and clips that stand beside it (history 28) |
 | No gap between the frame front and the back plate. No spring structure | See section 4, history 3 |
 | The front plate is notched where the SD card goes in and out | Maintainer's instruction |
 | No text on the bottom face (the face on the build plate) | Maintainer's instruction |
 | Standoffs are separate parts by default. Integrated standoffs are offered as an alternative (upright orientations only, history 8) | Maintainer's instruction |
+| Every board also gets a screwless version (upright orientations only), held by claws, clips and locating pins, wherever they fit clear of its connectors and plugs; for a board where they do not, the reason is written down | The maintainer asked for it (2026-12-09, history 28), after a screwless holder designed and test-printed separately worked very well |
 | Board holes are 3 mm diameter (version without standoffs), 2.4 mm on boards that take M2 screws | Maintainer's instruction (2.4 mm for M2: 2026-11-17, history 18) |
 | In the flat orientations every board hole is countersunk on the back, 90 degrees, for flat head screws | Maintainer's decision (2026-11-17, history 21) |
 | `FIT` 0.05 mm and `HOOK` 1.0 mm are final, without test prints of the coupons | Maintainer's decision (2026-11-17): the maintainer uses the `PiB` bracket with a Raspberry Pi 4 without trouble (section 8) |
@@ -44,14 +45,14 @@ Last updated: 2026-11-29
 
 - **One model per file.** Output 3MF, STL and STEP.
 - 3MF and STL files are in print orientation, centred on a 256 mm square build plate: upright brackets with the board plate down, flat and shelf brackets on their side with the board plate standing up. The grip is always on the build plate.
-- File names are `<board>_<2020|4040|DIN35>_<orientation>[_standoffs]`. `<board>` is the name of the board's definition in `boards/` (`PiB.json` -> `PiB`): `PiB`, `PiA`, `PiZero`, `VIM1S`, `ROCK5B`, `BBB`, `M2`, `LP3Delta`, `MuLite`, `N2Plus`, `M1`, `OPi5Pro`, `OPi5`, `OPi5Plus`, `OrinNano`, `NanoKVMDesk`, `NanoKVMLite` or `Drive25`. `<orientation>` is `upright-portrait`, `upright-landscape`, `flat-portrait`, `flat-landscape`, `shelf-portrait` or `shelf-landscape`, always written out. `_standoffs` (integrated standoffs) exists for the upright orientations only. A board held in a cradle also has `<board>_cradle`, the same for every bracket of that board (history 20). Until v0.10.1 upright portrait had no orientation in the name and `_standoffs` was `_spacer` (history 25).
+- File names are `<board>_<2020|4040|DIN35>_<orientation>[_standoffs|_screwless]`. `<board>` is the name of the board's definition in `boards/` (`PiB.json` -> `PiB`): `PiB`, `PiA`, `PiZero`, `VIM1S`, `ROCK5B`, `BBB`, `M2`, `LP3Delta`, `MuLite`, `N2Plus`, `M1`, `OPi5Pro`, `OPi5`, `OPi5Plus`, `OrinNano`, `NanoKVMDesk`, `NanoKVMLite`, `K2B`, `K5C`, `K7C`, `K8C`, `K1Mini` or `Drive25`. `<orientation>` is `upright-portrait`, `upright-landscape`, `flat-portrait`, `flat-landscape`, `shelf-portrait` or `shelf-landscape`, always written out. `_standoffs` (integrated standoffs) exists for the upright orientations only, and so does `_screwless` (the board held without screws, history 28), on the boards that have a screwless version. A board held in a cradle also has `<board>_cradle`, the same for every bracket of that board (history 20). Until v0.10.1 upright portrait had no orientation in the name and `_standoffs` was `_spacer` (history 25).
 - **Generated files are not committed** (`/models/` is in `.gitignore`). Pushing a `v*` tag makes `.github/workflows/build.yml` build every model with `--check` and the coupons and run `pack_release.py`, and attach what it writes to that release. `pack_release.py` stops if a file in `models/` would not be in the release, or a model is missing. The workflow uploads to a draft first and publishes it once every file is up, so `releases/latest` never points at a release with only some of the files. The job uploads only the files the release is still missing and tries up to four times 10 minutes apart (GitHub's secondary rate limit stopped uploads of several hundred files part way before the zips), and a re-run of the job picks up where it stopped. Push the next `v0.x.0` tag on `main` after each merged change to the models, the README's download links or the viewer (section 2).
 - **What a release holds** (`pack_release.py`, history 25). The folders follow what a person downloading already knows, in the order they know it, so that only the real choice is left at the bottom:
-  - `<board>.zip`, one per board: the board picks the bracket. In it, `<board>/<2020|4040|DIN35>/<3mf|stl|step>/` (the mount they have, then the format their program reads) holds the eight models of that mount in that format (six orientations, the two upright ones also with standoffs). `<board>/cradle/` holds the cradle of a board that has one. `<board>/README.txt` says how to pick a file and `<board>/LICENSE.txt` is the CC BY 4.0 text, so a zip passed on by itself still says what it is and how it is licensed.
+  - `<board>.zip`, one per board: the board picks the bracket. In it, `<board>/<2020|4040|DIN35>/<3mf|stl|step>/` (the mount they have, then the format their program reads) holds the ten models of that mount in that format (six orientations, the two upright ones also with standoffs and screwless; eight on the boards without a screwless version). `<board>/cradle/` holds the cradle of a board that has one. `<board>/README.txt` says how to pick a file and `<board>/LICENSE.txt` is the CC BY 4.0 text, so a zip passed on by itself still says what it is and how it is licensed.
   - `fit-test-coupons.zip`: the six coupons with a `README.txt` and `LICENSE.txt`. They are for trying a clearance, not for mounting a board, so they are not in the board zips.
   - `viewer.html` and `SHA256SUMS`.
 - The README links to `https://github.com/koedame/sbc-frame-brackets/releases/latest/download/<board>.zip`, which follows the latest release. Keep board names, zip names and file names stable: renaming a board breaks its link, and people look for a file in the zip by its name.
-- A release holds at most 1000 files. With one zip per board there are 26 (23 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 552 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
+- A release holds at most 1000 files. With one zip per board there are 26 (23 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 666 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
 - `build_all.py` builds only what is asked for (`--board`, `--mount`, `--orient`, `--format`), so a change to one board does not need a full build.
 - `viewer.html` embeds three.js and opens without a network connection.
 - `viewer.html` includes the full three.js MIT license (`vendor/LICENSE-three.txt`) as an HTML comment, so the notice is not lost when `viewer.html` is copied on its own.
@@ -482,7 +483,7 @@ The maintainer asked for a bracket that holds a 2.5-inch SSD, or a hard disk of 
 
 - **Sources.** The SNIA specifications SFF-8201 Rev 3.4 (2.5" Form Factor Drive Dimensions, 2018-01-19) for the outline, the mounting holes and the screw depth, and SFF-8223 Rev 2.7 (2.5" Drive Form Factor with Serial Connector) for where the SATA connector is (section 7). Only dimensions are taken from them; no part of either is in this repository. A4, A28 and so on are the labels in their tables, and the definition's `notes` give the label of every dimension.
 - **Outline.** 100.45 x 69.85 mm: the largest length (A6, a requirement since revision 2.0; 100.20 nominal) and the nominal width (A4, +/- 0.25 mm by A5). The plate is that outline, so it does not stick out beyond the drive (section 2). `l` runs from the connector end and `s` across the drive. The simplified drive is the largest one, 70.10 mm wide (A4 + A5), measured from the side at `s` = S that the holes are measured from.
-- **Holes.** The four M3 threaded holes in the underside (A32): 14.00 and 90.60 mm from the connector end (A50, A51), 4.07 mm from one side (A28) and 61.72 mm apart across the drive (A29), so 76.6 x 61.72 mm apart. 3 mm through holes in the version without standoffs (section 2), a tight fit for M3 as on the other M3 boards. The side holes are not used: they would need walls along the drive's sides, standing up from the plate.
+- **Holes.** The four M3 threaded holes in the underside (A32): 14.00 and 90.60 mm from the connector end (A50, A51), 4.07 mm from one side (A28) and 61.72 mm apart across the drive (A29), so 76.6 x 61.72 mm apart. 3 mm through holes in the version without standoffs (section 2), a tight fit for M3 as on the other M3 boards. The side holes are not used: they would need walls along the drive's sides, standing up from the plate. (The screwless version of history 28 has such posts and uses them.)
 - **Screw depth.** SFF-8201 gives a maximum fastener penetration of 2.5 mm for the bottom holes (A41), which the drive shall accept, and nothing deeper. M3 x 8 screws go in from under the plate: 3 mm of plate, 3 mm of standoff, then 2.0 mm into the drive. The 0.5 mm left covers the length tolerance of an 8 mm screw (+/- 0.29 mm, js15) and more. In the flat orientations an M3 x 8 flat head screw, which is measured with its head, reaches the same 2.0 mm with the head flush in its countersink (history 21). With the version without standoffs the README asks for 3 mm spacers, so the same screws fit.
 - **7 mm drives.** SFF-8201 makes the bottom holes optional on drives 7 mm thick or less (the note under its figures 3-1 to 3-3), so a thin drive may have only the side holes. The README says to look under the drive first. A drive that has the bottom holes fits whatever its thickness, since only its height changes and that goes away from the plate. The definition has a 9.5 mm drive (9.70 mm with A2). A 15.2 mm box (A1 15.00) was also checked, once and not kept in the definition: it touches none of the 24 brackets.
 - **Standoffs.** 3 mm tall and 6 mm across, inside the 8 mm target areas round the bottom holes (A37) that the specification sets for the underside, so the drive touches the bracket only there. Their holes are 3.4 mm, for the screws to pass through, as on `N2Plus` and `M1` (`through`: the viewer shows a screw).
@@ -537,6 +538,30 @@ The maintainer asked for the KICKPI boards. Five brackets are added, for seven b
 - **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 39.5 mm (`K1Mini` flat landscape) and 27.0 MPa (`K5C` upright landscape). In flat landscape `K5C` and `K1Mini` reach 26.8 MPa, 77% of the strength across the layers. The DIN rail versions are within 0.1 mm of these.
 - 552 models and one cradle, 26 release files.
 
+### History 28: screwless versions (2026-12-10)
+
+The maintainer asked for a version of every bracket that holds the board without screws (2026-12-09), after a test print of a screwless holder for a Raspberry Pi, designed separately, worked very well. The upright orientations, which have the integrated standoffs, now also come as `<board>_<mount>_<orientation>_screwless`, for 19 of the 23 boards.
+
+- **The holder it comes from.** Four 8 mm standoffs with locating pins that go into the board's holes, chamfered 0.4 mm at the tip, shorter and thinner on the side the board tilts in from; two rigid claws at one short end that reach 1.2 mm over the board, 0.4 mm from its edge, clear of the card and the connectors; a springy clip on each long edge, 1.0 mm thick, that reaches 0.6 mm over it, 0.2 mm from the edge, where there is no connector; every hook with a 45-degree underside, so it prints without support. The board tilts in under the claws and is pressed down until the clips click; pushing the clips outwards lets it go. Two things the print showed are built in here: a clip 0.7 mm from the power connector was hit by the plug, hence the plug zones below; and the 45-degree underside has to sit `LIP_PLAY` (0.1 mm) above the top of the board it holds, not be measured from the wall it grows out of, which left play. The holder's own fix for that, and its deeper pins, have not been printed either.
+- **Where the claws go.** Along `frame_edge`, the edge that faces the back plate in upright portrait. It is 4 mm from the back plate and the hardest edge to reach with a finger, and the claws need none. The clips go along `clip_edge`: the opposite long edge, or the short end that is forward in upright landscape where the long edge has ports all along it (`"l=0"` or `"l=L"`). Each claw and clip is 6 mm wide and stands on a tab of the front plate, its footprint plus 1.5 mm, which sticks out past the board's outline (the exception in section 2). Its position along the edge is in the board's definition (`screwless.claws`, `screwless.clips`); loading a definition stops if one is less than 3 mm from a corner.
+- **Claws.** A wall 2.4 mm thick (a tenth of its height on the tall ones) with a buttress outside, 0.4 mm from the edge of the grip part, hooking 1.2 mm over it with a 45-degree underside that starts 0.1 mm above its top. The grip part is the PCB, or a part named in `screwless.grip` (the heatsink's side walls on `N2Plus` and `M1`).
+- **Clips.** An arm that grows out of a pocket 1.5 mm deep in the front plate, with a 0.5 mm slit round it, so that it is longer than the standoffs, and tapers to 0.6 of its root thickness. Its head hooks 0.6 mm over the grip part with a 45-degree underside, and a 45-degree top that the board pushes outwards as it is pressed down. The root is the thickest, from 2.4 mm down to 1.2 mm in 0.05 mm steps, whose bending strain stays within 0.58% when the head is pushed out 0.6 mm (`clip_strain()`: a tapered beam with a rigid head; Covestro's allowance for PETG across the layers, put on and taken off many times, section 4 history 4). When even 1.2 mm bends more, the standoffs of the screwless version are raised in 0.5 mm steps (`screwless_h()`). They went from 5 to 7.5 mm on `PiB`, `PiA`, `MuLite` and the KICKPI boards, from 3 to 7.5 mm on `PiZero`, from 6 to 7.5 mm on `BBB` and from 3 to 10 mm on `Drive25`; the others kept theirs. The strains are 0.56 to 0.58%, and 0.23% on `N2Plus` and `M1`, whose clips reach the top of the 19 mm side walls and are 2.4 mm at the root.
+- **Pins.** The standoffs are solid and carry pins 1.8 mm tall, 0.15 mm a side smaller than the board's hole (`screwless.hole`, the hole itself, not the 3 mm of the version without standoffs), chamfered 0.4 mm. The board tilts in about the claws' edge, so a pin close to that edge is cut down to what clears its hole as it swings in, with 0.25 mm a side, and one under 0.6 mm is left out (`pins()`). On every board all four pins stand, except on `Drive25`, which has none.
+- **Plug zones.** For every part within 1 mm of an edge or past it that does not run along more than 80% of it (a PCB, a heatsink or a case does), the space beyond that edge in front of it, 3 mm bigger all round than the part and 30 mm long, is kept free for the plug, the cable, the card or the finger (`plug_zones()`). The solids of the official 3D model count too, if they are within 1 mm of an edge and at least 5 mm along it, except those within the thickness of the PCB (a pad round a hole) and those inside a part marked `"plug": false`. That mark is for a part that reaches an edge but takes nothing from it: the pin headers of `PiB`, `PiZero` and `BBB` (P8 and P9), and the module, heatsink and fan of `OrinNano`.
+- **Results.** `--check` passes for all 114 screwless models, against the official 3D models where there are any: located, held down, no overlap with the plug zones, the frame or the board, no unsupported area, and the DIN leaf springs bend freely.
+  - `ROCK5B` has one claw, at `l` = 97. Along `frame_edge` the ROCK 5B's microSD card sticks out under the board from `l` = 8.8 to 19.8 (official 3D model), two connectors stand from 26.6 to 35.5 and the GPIO header runs from about 42 to 94. The only other place, `l` = 3, comes 0.2 mm into the 3 mm round the card. The two clips are on the `l` = 0 end, and with the four pins the board is held at three points.
+  - `PiB`: the clips are at `l` = 66.5 and 79 on the `s` = 0 edge, past the Le Potato's last connector there (`l` = 58.2 in its official 3D model). The ports of the Raspberry Pi B boards, the ROCK 3C, the ROCK64 and the ODROID-C4 along that edge are not in the parts and were not checked (section 9).
+  - `N2Plus` and `M1`: the claws and clips reach over the tops of the heatsink's side walls, and the pins go into its four M3 holes (2.46 mm, the minor diameter of the thread).
+  - `NanoKVMLite`: the cradle of history 20, without its screw holes, is part of the plate, on a solid riser from the underside of the front plate, so that where it stands past the plate's rounded corners it still starts on the build plate. In DIN upright portrait the cradle and its riser start at the board's outline, 0.2 mm inside the box that the leaf spring check moved with the spring, so the check reported 4.48 mm3, although they stand 4 mm in front of the spring and are not joined to it. The check now moves only what is joined to the spring (section 6).
+  - `Drive25` takes the drive by its side holes, which SFF-8201 has made mandatory on every drive since revision 2.6, while the bottom holes are optional at 7 mm and thinner. They are M3 (A26), 14.00 and 90.60 mm from the connector end (A52, A53), 3.00 mm above the underside (A23), with full thread at least 2.00 mm deep, 3.00 mm on drives over 7 mm thick (A38). Two stiff posts and two springy posts stand beside the drive's long sides, each with a pin 1.0 mm into a hole, 0.15 mm a side smaller than 2.46 mm. The pins are squares standing on a corner, so they print without support; beyond the drive's side the corner under each one is cut away at 45 degrees, which the edge of the hole rides on when the drive is lifted, as on the underside of a clip, and the springy posts' pins are cut away at 45 degrees on top, so the drive pushes them outwards as it goes down. The drive lies on the four standoffs, 10 mm tall for the springy posts' length, without pins.
+- **No screwless version** (`screwless.none` gives the reason, and `pack_release.py` and the viewer leave it out):
+  - `VIM1S`: there is no room for the claws. The header's pins stand 0.2 mm from `frame_edge` from `l` = 25 to 76, and under the board flat-cable connectors open towards that edge, so their cables come out across it: on the VIM4 along almost all of it (`l` = 5.5 to 75.5, official 3D model), on the VIM1S from 5.5 to 22.5. The opposite edge and the far end have the ports.
+  - `NanoKVMDesk`: nothing on the case can stop it along its length. The two rear screw holes hold the case's own screws, whose heads sit only 0.5 mm up in their recesses (official 3D model of the current case), too shallow for a pin, and what they hold inside the case is not published, so the version cannot ask for them to be left out. A stop would press on the back, which has every port, or on the front, which has the screen and the thumbwheel, and the ports are not in the official 3D models.
+  - `M2` and `OPi5Pro`: the clips have to sit between the connectors along the edges, which are only in the ODROID-M2's official 3D model and on the Orange Pi 5 Pro's official drawing. Neither was at hand (section 9).
+- **Not in the flat and shelf orientations**, for the reason there are no integrated standoffs there (history 8): on a standing plate, standoffs, claws and clips stick out sideways and cannot print without support.
+- The models without standoffs and with them did not change: their volumes match the tables.
+- 666 models and one cradle, 26 release files.
+
 ## 5. Current dimensions (main ones)
 
 See the constants in `sbc_brackets.py` for the details, and each board's definition in `boards/` for its own dimensions.
@@ -557,6 +582,14 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 | Pocket under each opening of a standing board plate (flat and shelf) | 1.0 mm deep | `POCKET` |
 | Cradle: clearance round the board / end stop thickness / end plate thickness / ledge length / thinnest side wall | 0.15 mm / 1.6 mm / 2.0 mm / 5.0 mm / 1.0 mm | `CRADLE_FIT`, `CRADLE_STOP_T`, `CRADLE_PLATE`, `CRADLE_LEDGE`, `CRADLE_WALL_MIN` |
 | Countersink on the back of each hole of a flat board plate (90 degrees), for M2 / M2.5 / M3 | 4.5 / 5.6 / 6.5 mm across | `FLAT_HEAD` |
+| Screwless: play between the board and the 45-degree undersides / thickness of a hook's tip | 0.1 mm / 0.4 mm | `LIP_PLAY`, `HOOK_TIP` |
+| Screwless claw: gap to the edge / reach over the board / width / wall thickness | 0.4 mm / 1.2 mm / 6 mm / 2.4 mm, or a tenth of its height if more | `CLAW_GAP`, `CLAW_OVER`, `CLAW_W`, `CLAW_T` |
+| Screwless clip: gap to the edge / reach over the board / width / root thickness / tip thickness | 0.2 mm / 0.6 mm / 6 mm / 1.2 to 2.4 mm / 0.6 of the root | `CLIP_GAP`, `CLIP_OVER`, `CLIP_W`, `CLIP_T_MIN`, `CLIP_T_MAX`, `CLIP_TAPER` |
+| Screwless clip: pocket in the front plate / slit round it / largest strain | 1.5 mm deep / 0.5 mm / 0.58% | `CLIP_POCKET`, `CLIP_SLIT`, `STRAIN_MAX` |
+| Screwless: front plate round a claw or clip | 1.5 mm | `TAB_MARGIN` |
+| Screwless pin: height / shortest kept / chamfer / clearance a side (tall, short) | 1.8 mm / 0.6 mm / 0.4 mm / 0.15 mm, 0.25 mm | `PIN_H`, `PIN_MIN`, `PIN_CHAMFER`, `PIN_FIT_TALL`, `PIN_FIT_SHORT` |
+| Screwless side pin (`Drive25`): gap to the side / depth into the hole | 0.3 mm / 1.0 mm | `SIDE_GAP`, `SIDE_PIN_DEPTH` |
+| Plug zone: length beyond the edge / margin round the part | 30 mm / 3 mm | `PLUG_OUT`, `PLUG_MARGIN` |
 
 ## 6. Checks and caveats
 
@@ -565,7 +598,8 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 - **Retention**: `--check` moves the bracket 0.3 mm forward, up and down and confirms it then overlaps the frame (i.e. it is hooked on), on both rails for DIN models. A model that does not is reported as `not held` (until 2026-11-17 this was done by hand).
 - **Upside down**: confirm zero interference in the flipped position too.
 - **Overlap volumes are measured twice** (`checks_overlap.common_volume()`): by OpenCascade's boolean intersection and by intersecting triangle meshes of the two shapes (manifold3d). OpenCascade can silently miss where nearly parallel flat faces overlap, and return 0, part of the overlap or the whole of one shape. That passes interference that is there, and reports a bracket that is held as `not held`. The two results may differ by what the mesh chords move on curved faces (0.02 mm times the curved area of the overlap); beyond that, `--check` fails the model with `OCC and mesh disagree` and both volumes, rather than trusting either. Interference with the surface-only parts of an official 3D model is an area, not a volume, and is measured twice too (`checks_overlap.surface_area()`): by OpenCascade and from thin solids made from the meshes of their faces. Beyond what the chords and the thickening move the line where the bracket's surface crosses the faces, the model fails with both areas (history 23).
-- **DIN leaf spring travel**: `--check` moves each leaf spring outwards by as much as pushing on needs at its top end and reports the overlap with the rest of the bracket. It must be 0; otherwise the spring is stopped before the barb clears the lip (history 4).
+- **DIN leaf spring travel**: `--check` moves each leaf spring outwards by as much as pushing on needs at its top end and reports the overlap with the rest of the bracket. It must be 0; otherwise the spring is stopped before the barb clears the lip (history 4). Only what is joined to the spring moves: a part standing on the front plate in front of the slits, apart from the spring (the cradle of the screwless `NanoKVMLite`), stays with the rest (history 28).
+- **Screwless versions** (history 28): `--check` moves the board 0.5 mm each way along its plane and confirms that it then overlaps the bracket (`located`); lifts it 0.3 mm and confirms that it then touches every claw, clip and side post by at least 0.001 mm3 (`held down`; a side pin touches only along a corner); measures the overlap of the claws, the clips and the tabs under them with the plug zones, which must be 0; and reports the clip strain, which must be within `STRAIN_MAX`. For these checks the board has holes where the pins go, so only a pin that misses its hole counts as an overlap. The official 3D models are moved up with the board onto the taller standoffs.
 - **Print time**: `checks_time.py` is a home-made estimate, not a slicer measurement. Use it only to compare shapes. No slicer measurements have been taken yet.
 - **One solid**: `--check` also fails a model that comes out as more than one solid (a loose piece would print as a separate part).
 - **Flat head screws (flat orientations)**: `--check` puts the head of an ISO 7046 flat head screw flush with the back of the plate in every hole and measures its overlap with the bracket. It must be 0; otherwise the head would stand out behind the plate, which lies on the frame (history 21).
@@ -640,6 +674,7 @@ The centre key (`DIN_KEY_HALF`) sits in the hat's channel (between the inner fac
 | 2026-11-14 | No-gap version (0.6 mm barb) | Weak engagement | Raised the barb to 1.0 mm and tapered the arms |
 | By 2026-11-17 | Current version (1.0 mm barb), `PiB` with a Raspberry Pi 4 | In everyday use without trouble (reported by the maintainer) | Kept `FIT` 0.05 mm and `HOOK` 1.0 mm as final |
 | — | Fit coupons (clearance 0.00 / 0.05 / 0.10 mm) | Not printed: the maintainer decided not to (2026-11-17) | `FIT` stays 0.05 mm |
+| — | Screwless versions (history 28) | Not printed | — |
 
 The material used for the prints and which direction was loose (front-back, up-down, rotation) have not been recorded yet.
 
@@ -664,6 +699,9 @@ The material used for the prints and which direction was loose (front-back, up-d
 - [ ] Print `NanoKVMDesk` and try it with a NanoKVM-Desk, the current case and, if one is at hand, the earlier one: M2 x 12 screws through the 2.4 mm holes into the case's rear holes, whether the case sits flat on the 3 mm rests with the front rubber feet on (their thickness is not published), and 3 mm M2 standoffs with the version without standoffs (history 17)
 - [ ] Print `NanoKVMLite` and its cradle and try them with a NanoKVM Lite: how hard the board snaps in and comes out, whether the lips hold it upside down and in the flat orientations, whether Sipeed's heatsink fits under the board, and right-angle plugs at the end that faces the frame in upright landscape and shelf portrait (history 20)
 - [ ] Print `Drive25` and try it with a 2.5-inch drive: M3 x 8 screws through the 3.4 mm holes of the standoffs and the 3 mm holes of the version without standoffs, whether the drive sits flat on the four 6 mm standoffs, and plugging in a SATA cable in flat landscape and shelf landscape, where the plug pushes along the rail (history 24)
+- [ ] Print the screwless versions (history 28) and try them with the boards: how hard the board goes in under the claws and comes out past the clips, whether the clips whiten after it has been put in and taken out many times (0.58% is the allowance for that), the fit of the pins in the holes (0.15 mm a side, 0.25 mm on the short ones), the 0.1 mm play under the claws, and whether the board stays put upside down. In particular `Drive25` with a drive on the side-hole posts, `NanoKVMLite` with the cradle on its riser, and `N2Plus` and `M1` with the claws and clips over the heatsink's side walls
+- [ ] `PiB` screwless: check the clips (l = 66.5 and 79 on the `s` = 0 edge) against the ports of the Raspberry Pi B boards, the ROCK 3C, the ROCK64 and the ODROID-C4 along that edge. Only the Le Potato's official 3D model was checked; the others' ports are not in the parts (history 28)
+- [ ] Screwless versions of `M2` and `OPi5Pro`: place the clips between the connectors from the ODROID-M2's official 3D model and the Orange Pi 5 Pro's official drawing, neither of which was at hand (history 28)
 - [ ] Sipeed NanoKVM Full: add it if Sipeed publishes a 3D model or drawing of its case (history 17)
 - [ ] Print the KICKPI brackets (`K2B`, `K5C`, `K7C`, `K8C`, `K1Mini`) and try them with the boards: the parts under the board on the 5 mm standoffs (only the 4 mm limit on the drawings is known, no 3D model), M2.5 screws in the 2.2 mm pilot holes and in the 3 mm holes of the version without standoffs, the K3B on `K2B` and the K11C on `K5C`, and how far the long `K1Mini` plate bends (history 27)
 - [ ] The other KICKPI boards (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): add them if KICKPI publishes a Six Views drawing or a 3D model, with the board's thickness and the heights of the parts under it (history 27)
@@ -696,9 +734,9 @@ The material used for the prints and which direction was loose (front-back, up-d
 6. To publish the files, push the next version tag on `main` once the pull request is merged (one minor version up from the latest release, which `gh release view` shows: `git tag v0.<n>.0 && git push origin v0.<n>.0`); the workflow builds every model, packs them with `pack_release.py` (section 3) and attaches the files to that release. Then check that every file the README links to is in the release.
 7. Update sections 8 and 9 and the "last updated" date of these notes.
 
-### Reference volumes (as of 2026-11-29, cm3)
+### Reference volumes (as of 2026-12-10, cm3)
 
-Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs` version. The parts that are not brackets, such as the NanoKVM Lite's cradle, are in the last table by their whole model names.
+Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs` version. The screwless versions (`_screwless`) are in two tables of their own, for the boards that have one. The parts that are not brackets, such as the NanoKVM Lite's cradle, are in the last table by their whole model names.
 
 **Upright portrait (`_upright-portrait`)**
 
@@ -755,6 +793,54 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 17.041 | 17.402 | 17.684 | 18.045 | 17.134 | 17.494 |
 | K7C | 21.230 | 21.591 | 21.873 | 22.234 | 21.323 | 21.683 |
 | K8C | 21.344 | 21.704 | 21.987 | 22.347 | 21.436 | 21.797 |
+
+**Upright portrait, screwless (`_upright-portrait_screwless`)**
+
+| Model | 20x20 | 40x40 | DIN35 |
+|---|---|---|---|
+| PiB | 14.271 | 14.914 | 14.363 |
+| PiA | 11.988 | 12.631 | 12.081 |
+| PiZero | 9.748 | 10.391 | 9.841 |
+| ROCK5B | 19.353 | 19.996 | 19.445 |
+| BBB | 15.613 | 16.256 | 15.706 |
+| LP3Delta | 23.601 | 24.244 | 23.693 |
+| MuLite | 28.267 | 28.910 | 28.360 |
+| N2Plus | 25.539 | 26.182 | 25.631 |
+| M1 | 32.505 | 33.148 | 32.598 |
+| OPi5 | 18.151 | 18.795 | 18.244 |
+| OPi5Plus | 23.667 | 24.310 | 23.760 |
+| OrinNano | 22.538 | 23.181 | 22.631 |
+| NanoKVMLite | 10.698 | 11.228 | 10.735 |
+| Drive25 | 19.639 | 20.282 | 19.732 |
+| K1Mini | 27.583 | 28.226 | 27.676 |
+| K2B | 14.854 | 15.497 | 14.947 |
+| K5C | 19.941 | 20.584 | 20.034 |
+| K7C | 21.406 | 22.049 | 21.498 |
+| K8C | 21.538 | 22.181 | 21.631 |
+
+**Upright landscape, screwless (`_upright-landscape_screwless`)**
+
+| Model | 20x20 | 40x40 | DIN35 |
+|---|---|---|---|
+| PiB | 14.341 | 14.943 | 14.423 |
+| PiA | 13.781 | 14.383 | 13.863 |
+| PiZero | 9.493 | 10.489 | 9.897 |
+| ROCK5B | 18.426 | 19.069 | 18.519 |
+| BBB | 16.479 | 17.065 | 16.552 |
+| LP3Delta | 21.982 | 22.625 | 22.075 |
+| MuLite | 26.779 | 27.422 | 26.872 |
+| N2Plus | 30.664 | 31.307 | 30.757 |
+| M1 | 36.221 | 36.864 | 36.314 |
+| OPi5 | 19.305 | 19.946 | 19.397 |
+| OPi5Plus | 23.015 | 23.658 | 23.108 |
+| OrinNano | 22.075 | 22.719 | 22.168 |
+| NanoKVMLite | 10.419 | 11.540 | 10.948 |
+| Drive25 | 18.850 | 19.493 | 18.943 |
+| K1Mini | 25.301 | 25.944 | 25.394 |
+| K2B | 16.095 | 16.686 | 16.171 |
+| K5C | 18.826 | 19.469 | 18.919 |
+| K7C | 23.015 | 23.658 | 23.108 |
+| K8C | 23.135 | 23.778 | 23.228 |
 
 **Flat portrait (`_flat-portrait`)**
 

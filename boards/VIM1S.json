@@ -22,5 +22,6 @@
     "vim1s-pcba-3d-v11.stp": {"rotate": 0, "centre": [35.16, -34.633], "underside": -1.205},
     "vim3-pcba-3d-v14.stp": {"rotate": 180, "centre": [-155.846, 46.546], "underside": 50.143},
     "vim4-pcba-3d-v13.stp": {"rotate": 180, "centre": [41.0, 28.315], "underside": -1.2}
-  }
+  },
+  "screwless": {"none": "No screwless version: there is no room for the claws, which go along the GPIO-header edge (the one that faces the back plate). The header's pins stand 0.2 mm from that edge from l = 25 to 76 mm, where a claw would have to reach over the board, and under the board, flat-cable connectors open towards that edge, so their cables come out across it: the VIM4's along almost all of it (l = 5.5 to 75.5 mm, their slots facing the edge in the official 3D model) and one on the VIM1S (l = 5.5 to 22.5 mm). The opposite edge and the far end have the ports"}
 }
