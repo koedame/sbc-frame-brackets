@@ -31,5 +31,6 @@
   ],
   "official_models": {
     "OPi5_pcb_asm-0809.stp": {"tilt": 180, "rotate": 180, "centre": [0.0, 0.0], "underside": -1.2}
-  }
+  },
+  "screwless": {"hole": 2.9, "claws": [3.0, 97.0], "clips": [68.0, 94.0]}
 }

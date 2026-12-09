@@ -25,5 +25,6 @@
     {"name": "Infrared receiver", "box": [28.2, 34.15, 51.05, 55.95, 1.6, 7.9]},
     {"name": "Buttons x2", "box": [-0.62, 3.82, 7.71, 18.1, 1.6, 6.1]},
     {"name": "microSD slot (under)", "box": [0, 15.0, 32.17, 48.32, -1.85, 0]}
-  ]
+  ],
+  "screwless": {"hole": 3.2, "claws": [3.0, 78.0], "clip_edge": "l=L", "clips": [5.0, 35.0]}
 }

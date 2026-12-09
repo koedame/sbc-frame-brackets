@@ -7,7 +7,8 @@
     "l runs along the extrusion from the end with the ports, s across it from the side of the board's GPIO header. The microSD slot is at the l = L end.",
     "Standoffs 10 mm tall keep the side walls 4 mm and the fins 5 mm off the plate. The top 6.5 mm goes up between the side wall and the outermost fin, so it is 5 mm across (0.4 mm from the fin); below the heatsink it widens to 8 mm. M3 x 16 screws = 3 mm plate + 10 mm standoff + the 3 mm base. M3 screws pass through the 3 mm holes of the version without standoffs (tight).",
     "Parts are simplified from the official heatsink drawings (the fins as one block, 0.5 mm deeper than they are). Heights are from the underside of the heatsink's base, which sits on the standoffs; the side walls reach 6 mm below it. The board's height above the heatsink is not published: its underside is estimated at 7 mm (the heatsink's contact pad ends at about 5 mm, and the SoC sits on it).",
-    "No official 3D model is published."
+    "No official 3D model is published.",
+    "Screwless: the claws and clips reach over the top of the heatsink's side walls (the part 'side wall, up to 19 mm'), the claws at l = 10 and 113 on the GPIO side, the clips at the same places on the other. The heatsink sits on the 10 mm standoffs as in the other versions, and the pins go into its M3 holes."
   ],
   "size": [123.0, 100.0],
   "frame_edge": "s=0",
@@ -26,5 +27,6 @@
     {"name": "side wall, beside the base", "box": [0, 123.0, 94.0, 98.0, 3.0, 5.6]},
     {"name": "side wall, up to 19 mm", "box": [0, 123.0, 95.3, 100.0, 5.6, 13.0]},
     {"name": "PCB", "box": [0.5, 122.5, 5.0, 95.0, 7.0, 8.6]}
-  ]
+  ],
+  "screwless": {"hole": 2.46, "grip": "side wall, up to 19 mm", "claws": [10.0, 113.0], "clips": [10.0, 113.0]}
 }

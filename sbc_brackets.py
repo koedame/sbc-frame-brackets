@@ -11,7 +11,7 @@ Structure
     in boards/ (boards/README.md)
   - spacer=True adds standoffs (bosses) integrated into the front plate (upright orientations only, see SPACER_ORIENTS)
 """
-import glob, json, math, os, sys
+import copy, glob, json, math, os, sys
 from build123d import (Polygon, Circle, Rectangle, Box, Cylinder, Cone, Pos, Rot, Plane, RectangleRounded, Align,
                        extrude, fillet, chamfer, Axis, import_step, Shape, Solid, Compound)
 from OCP.StlAPI import StlAPI_Reader
@@ -203,14 +203,21 @@ def din_spring_travel():
 def din_spring_hit(s, doubts):
     """Overlap (mm3) between the rest of DIN bracket s and its leaf springs moved outwards by din_spring_travel(), both sides.
     Moves each spring with its barb and the band of back plate in front of it as one piece, so the overlap is on the safe side
-    (the real spring moves less near its root). Must be 0, or the spring stops before the barb clears the lip. Measured by
-    checks_overlap.common_volume, which adds to doubts if OCC and the meshes disagree"""
+    (the real spring moves less near its root). Only what is joined to the band moves: a part standing on the front plate further
+    out, apart from it (a claw or the cradle of a screwless version), stays where it is with the rest. Must be 0, or the spring
+    stops before the barb clears the lip. Measured by checks_overlap.common_volume, which adds to doubts if OCC and the meshes
+    disagree"""
     from checks_overlap import common_volume
     xl = din_leaf_x(); d = din_spring_travel(); hit = 0.0
     for sg in (1, -1):
         cut = box(*sorted((sg * xl, sg * (xl + DIN_LEAF_T))), -DIN_LEAF_BACK - 0.2, T + FIL + 0.2, Z0 + T, W / 2 + 1) \
             + box(*sorted((sg * (xl - DIN_HOOK - 0.2), sg * xl)), -DIN_LEAF_BACK - 0.2, -0.3, Z0 + T, W / 2 + 1)
-        hit += common_volume(Pos(sg * d, 0, 0) * (s & cut), s - cut, doubts, "leaf spring")
+        inside = (s & cut).solids()
+        rest = s - cut
+        for apart in [p for p in inside if p.bounding_box().min.Y >= T]:
+            rest += apart
+        spring = Compound([p for p in inside if p.bounding_box().min.Y < T])
+        hit += common_volume(Pos(sg * d, 0, 0) * spring, rest, doubts, "leaf spring")
     return hit
 
 
@@ -365,11 +372,88 @@ def cradle(c, L, S, holes, hole_d):
     return s
 
 
+SCREWLESS_ORIENTS = ("upright-portrait", "upright-landscape")
+LIP_PLAY = 0.1
+HOOK_TIP = 0.4
+CLAW_GAP, CLAW_OVER, CLAW_W, CLAW_T = 0.4, 1.2, 6.0, 2.4
+CLIP_GAP, CLIP_OVER, CLIP_W = 0.2, 0.6, 6.0
+CLIP_T_MIN, CLIP_T_MAX, CLIP_TAPER = 1.2, 2.4, 0.6
+CLIP_POCKET, CLIP_SLIT = 1.5, 0.5
+STRAIN_MAX = 0.0058
+TAB_MARGIN = 1.5
+PIN_H, PIN_MIN, PIN_CHAMFER = 1.8, 0.6, 0.4
+PIN_FIT_TALL, PIN_FIT_SHORT = 0.15, 0.25
+SIDE_GAP, SIDE_PIN_DEPTH = 0.3, 1.0
+PLUG_OUT, PLUG_MARGIN = 30.0, 3.0
+EDGES = ("l=0", "l=L", "s=0", "s=S")
+
+
+def clip_strain(arm, lever, t0, t1, delta, n=200):
+    """Largest bending strain in an elastic clip whose load point moves delta: an arm tapering from t0 at its root to t1 over its
+    length arm, then a head taken as rigid up to the load point, lever from the root. Beam theory, so it depends on neither the
+    width nor the modulus. A constant arm with no head (t1 = t0, arm = lever) gives the usual 1.5 delta t0 / lever^2"""
+    dx = arm / n
+    t = lambda x: t0 + (t1 - t0) * x / arm
+    flex = sum(12 * (lever - x) ** 2 / t(x) ** 3 * dx for x in ((i + 0.5) * dx for i in range(n)))
+    return max(6 * (lever - x) / t(x) ** 2 for x in (i * dx for i in range(n + 1))) * delta / flex
+
+
+def clip_t0(arm, lever, delta):
+    """The thickest clip root, in 0.05 mm steps from CLIP_T_MAX down to CLIP_T_MIN, whose strain stays within STRAIN_MAX (the
+    allowance for PETG across the layers, put on and taken off many times: a thicker clip holds harder); None if even CLIP_T_MIN
+    does not"""
+    t = CLIP_T_MAX
+    while t >= CLIP_T_MIN - 1e-9:
+        if clip_strain(arm, lever, t, t * CLIP_TAPER, delta) <= STRAIN_MAX:
+            return t
+        t = round(t - 0.05, 2)
+    return None
+
+
+def claw_wall(height):
+    """(wall thickness, buttress width, buttress height) of a rigid claw or post standing this tall on the build plate"""
+    return max(CLAW_T, height / 10), max(2.5, height / 5), height / 2
+
+
+def diamond_pin(zp, half, u0, u1):
+    """A side pin along +x at height zp from x = u0 to u1, out of a standing wall at x = u0 < 0: a square standing on a
+    corner, half its diagonal half. Beyond x = 0, the face of the board, its bottom corner is cut away by a plane rising at
+    45 degrees, which the edge of the hole rides on when the board is lifted, as on the underside of a clip; between the wall
+    and x = 0 the corner is filled down to that plane. Every face it has underneath is at 45 degrees or steeper, so it prints
+    without support"""
+    z0 = zp - half
+    sk = Polygon((0, zp + half), (half, zp), (0, z0), (-half, zp), align=None)
+    pin = extrude(Plane.YZ.offset(u0) * sk, u1 - u0, dir=(1, 0, 0))
+    pin += extrude(Plane.YZ.offset(u0) * Polygon((half, zp), (0, z0 + u0 - 1), (-half, zp), align=None), -u0, dir=(1, 0, 0))
+    return pin - xz_prism([(u0 - 1, z0 + u0 - 2), (u1 + 1, z0 + u0 - 2), (u1 + 1, z0 + u1 + 1), (u0 - 1, z0 + u0 - 1)], -half - 1, half + 1)
+
+
+def plug_zones(parts, L, S):
+    """Where plugs, cables and fingers go at the edges of an L x S outline: for every part that reaches an edge (within 1 mm or
+    past it) but does not run along most of it (a PCB, a heatsink or a case does), the space beyond that edge in front of it,
+    PLUG_OUT long and PLUG_MARGIN bigger all round than the part. parts are (l0, l1, s0, s1, h0, h1) boxes; returns
+    (edge, box) pairs in the same coordinates"""
+    out = []
+    for l0, l1, s0, s1, h0, h1 in parts:
+        m = PLUG_MARGIN; ha, hb = h0 - m, h1 + m
+        for edge, near, along, full in (("l=0", l0 < 1.0, s1 - s0, S), ("l=L", l1 > L - 1.0, s1 - s0, S),
+                                         ("s=0", s0 < 1.0, l1 - l0, L), ("s=S", s1 > S - 1.0, l1 - l0, L)):
+            if not near or along > 0.8 * full:
+                continue
+            out.append((edge, {"l=0": (min(l0, 0) - PLUG_OUT, 0, s0 - m, s1 + m, ha, hb),
+                               "l=L": (L, max(l1, L) + PLUG_OUT, s0 - m, s1 + m, ha, hb),
+                               "s=0": (l0 - m, l1 + m, min(s0, 0) - PLUG_OUT, 0, ha, hb),
+                               "s=S": (l0 - m, l1 + m, S, max(s1, S) + PLUG_OUT, ha, hb)}[edge]))
+    return out
+
+
 # ======================= Boards (boards/*.json) =======================
 BOARD_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "boards")
 FIELDS = {"title": True, "notes": False, "size": True, "frame_edge": True, "microsd_edge": False, "holes": True, "hole_d": True,
           "standoffs": True, "openings": False, "windows": False, "parts": True, "official_models": False,
-          "cradle": False}   # name: required
+          "cradle": False, "screwless": False}   # name: required
+SCREWLESS_FIELDS = {"none", "hole", "claws", "clips", "clip_edge", "grip", "pins", "side_pin_h"}
+PART_FIELDS = {"name", "box", "plug"}
 STANDOFF_FIELDS = {"h", "d", "pilot", "screw", "foot", "through", "at"}
 MODEL_FIELDS = {"rotate", "centre", "underside", "tilt", "exclude"}
 CRADLE_FIELDS = {"board", "ledge", "stop", "lip"}
@@ -401,6 +485,7 @@ class Board:
         self.official_models = d.get("official_models", {})
         self.cradle_def = d.get("cradle")
         self._cradle = None
+        self.screwless_def = d.get("screwless", {})
         # the short end at the top in upright portrait is the one that faces the frame in upright landscape and shelf portrait
         self.sd_end = d.get("microsd_edge") == ("l=L" if self.frame_edge == "s=0" else "l=0")
 
@@ -435,6 +520,9 @@ class Board:
         for p in sp.get("at", []):
             if p not in d["holes"]:
                 bad(f"standoff {p} is not at one of the holes")
+        for p in d["parts"]:
+            if set(p) - PART_FIELDS or not {"name", "box"} <= set(p) or not isinstance(p.get("plug", True), bool):
+                bad(f"part {p.get('name')!r} has name and box, and plug only as false (a part at an edge that takes no plug)")
         for r in d.get("openings", []) + [p["box"] for p in d["parts"]]:
             if any(a >= b for a, b in zip(r[::2], r[1::2])):
                 bad(f"{r} is not [from, to, ...] with each from below its to")
@@ -458,6 +546,38 @@ class Board:
             for l, s in d["holes"]:
                 if not (l + d["hole_d"] / 2 <= a0 - 1 or l - d["hole_d"] / 2 >= a1 + 1):
                     bad(f"hole {[l, s]} is not in an end plate of the cradle (l up to {a0 - 1:.2f} or from {a1 + 1:.2f}, less the hole)")
+        sl = d.get("screwless")
+        if (sl is None) == (c is None):
+            bad("a board has screwless (how its screwless version holds it) unless it has a cradle, which is held without screws as it is")
+        for k in set(sl or {}) - SCREWLESS_FIELDS:
+            bad(f"unknown screwless field {k!r}")
+        if sl and "none" in sl:
+            if set(sl) != {"none"} or not isinstance(sl["none"], str) or not sl["none"].strip():
+                bad('screwless {"none": "<why the board cannot be held without screws>"} has nothing else')
+        elif sl:
+            for k in ("hole", "claws", "clips"):
+                if k not in sl:
+                    bad(f"missing screwless field {k!r}")
+            names = {p["name"] for p in d["parts"]}
+            if sl.get("grip", "PCB") not in names:
+                bad(f"screwless grip {sl.get('grip', 'PCB')!r} is not the name of one of the parts")
+            if not 0 < sl["hole"] < 10:
+                bad("screwless hole is the diameter of the board's smallest mounting hole")
+            half = max(CLAW_W, CLIP_W) / 2
+            far = "l=0" if d["frame_edge"] == "s=0" else "l=L"
+            opposite = "s=S" if d["frame_edge"] == "s=0" else "s=0"
+            ce = sl.get("clip_edge", opposite)
+            if ce not in (opposite, far):
+                bad(f"screwless clip_edge is {opposite!r}, the long edge opposite the frame edge, or {far!r}, the short end that"
+                    " does not face the frame in upright landscape")
+            if ce == far and "side_pin_h" in sl:
+                bad("screwless clips on a short end do not take side_pin_h")
+            for k, n, ax in (("claws", L, "l"), ("clips", S if ce == far else L, "s" if ce == far else "l")):
+                if not sl[k] or any(not half <= c <= n - half for c in sl[k]):
+                    bad(f"screwless {k} are {ax} positions along their edge, from {half} to {n - half}")
+            for p in sl.get("pins", []):
+                if p not in sp.get("at", d["holes"]):
+                    bad(f"screwless pin {p} is not at one of the standoffs")
 
     def xy(self, l, s):
         """Board (l, s) -> bracket-local (x, y) on the upright-portrait front plate. Both ways round it is a turn, never a mirror"""
@@ -491,11 +611,14 @@ class Board:
             self._cradle = cradle(self.cradle_def, self.L, self.S, self.holes, self.hole_d)
         return self._cradle
 
+    def outline_loc(self):
+        """Location of the outline's coordinates (l, s, h), with h = 0 on top of the standoffs, in the board frame like ghost()"""
+        rot = 0 if self.frame_edge == "s=0" else 180   # xy() is a translation for s=0 and a half turn for s=S
+        return Pos(0, T + BOARD_Y0 + self.S / 2, Z0 + T + self.standoffs["h"]) * Rot(0, 0, rot) * Pos(-self.L / 2, -self.S / 2, 0)
+
     def cradle_placed(self):
         """The cradle on the standoffs, in the board frame like ghost()"""
-        rot = 0 if self.frame_edge == "s=0" else 180   # xy() is a translation for s=0 and a half turn for s=S
-        return (Pos(0, T + BOARD_Y0 + self.S / 2, Z0 + T + self.standoffs["h"]) * Rot(0, 0, rot)
-                * Pos(-self.L / 2, -self.S / 2, 0) * self.cradle())
+        return self.outline_loc() * self.cradle()
 
     def ghost(self):
         """Simplified board for display and interference checks: the boxes of the definition's parts, their heights from the
@@ -516,14 +639,207 @@ class Board:
         return [Pos(x, y, Z0) * Cone(dk / 2, d / 2, (dk - d) / 2, align=(Align.CENTER, Align.CENTER, Align.MIN))
                 for x, y in self.holes_xy()]
 
-    def bracket(self, series, spacer=False, orient=None):
+    def screwless_held(self):
+        """Whether the board has a screwless version: a cradle, or a screwless field that is not {"none": ...}"""
+        return bool(self.cradle_def) or "none" not in self.screwless_def
+
+    def grip_top(self):
+        """zt, the top of the grip part (h = 0 on top of the standoffs): the 45-degree undersides of the hooks run along
+        z = zt + LIP_PLAY + u, u inwards from the grip part's outer face"""
+        return max(p["box"][5] for p in self.parts if p["name"] == self.screwless_def.get("grip", "PCB"))
+
+    def clip_edge(self):
+        """The edge the elastic clips are on: clip_edge, or the long edge opposite the frame edge"""
+        return self.screwless_def.get("clip_edge", "s=S" if self.frame_edge == "s=0" else "s=0")
+
+    def edge_at(self, edge):
+        """The grip part's outer face at an edge (its s along a long edge, its l along a short end): the outline edge, or past
+        it for a grip part that stands out"""
+        grip = [p["box"] for p in self.parts if p["name"] == self.screwless_def.get("grip", "PCB")]
+        k = EDGES.index(edge)
+        return (min if k % 2 == 0 else max)(b[k] for b in grip)
+
+    def edge_plane(self, edge, c):
+        """Plane at c along an edge (l along a long edge, s along a short end), on the grip part's outer face at h = 0, its x
+        pointing into the board, in the outline's coordinates"""
+        e = self.edge_at(edge)
+        origin, inward = {"s=0": ((c, e, 0), (0, 1, 0)), "s=S": ((c, e, 0), (0, -1, 0)),
+                          "l=0": ((e, c, 0), (1, 0, 0)), "l=L": ((e, c, 0), (-1, 0, 0))}[edge]
+        return Plane(origin=origin, x_dir=inward, z_dir=(0, 0, 1))
+
+    def spring(self, h):
+        """(arm, lever, delta) of each elastic part when the standoffs are h tall: the length of its arm from the floor of its
+        pocket, the height of the point that is pushed out, and how far it is pushed out"""
+        sl = self.screwless_def; zr = -h - CLIP_POCKET
+        if "side_pin_h" in sl:
+            zp = sl["side_pin_h"]; half = sl["hole"] / 2 - PIN_FIT_TALL
+            return zp - half - 1.0 - zr, zp - zr, SIDE_PIN_DEPTH
+        lz = self.grip_top() + LIP_PLAY
+        return lz - CLIP_GAP - zr, lz + CLIP_OVER - zr, CLIP_OVER
+
+    def screwless_h(self):
+        """Height of the standoffs of the screwless version: the board's own, raised in 0.5 mm steps until the elastic parts
+        are long enough to bend without passing STRAIN_MAX"""
+        h = self.standoffs["h"]
+        if self.cradle_def:
+            return h
+        while clip_t0(*self.spring(h)) is None:
+            h += 0.5
+            if h > 60:
+                raise SystemExit(f"boards/{self.name}.json: no standoff height gives the screwless clips a strain within {STRAIN_MAX:.2%}")
+        return h
+
+    def screwless_board(self):
+        """This board on the standoffs of its screwless version, for ghost(), outline_loc() and the official 3D models"""
+        b = copy.copy(self)
+        b.standoffs = dict(self.standoffs, h=self.screwless_h())
+        return b
+
+    def pins(self):
+        """[(l, s, height, diameter)] of the locating pins on the standoffs of the screwless version. The board tilts in under
+        the claws, turning about their edge, so a pin d from that edge is cut down to what clears its hole as it swings in
+        (PIN_FIT_TALL a side, or PIN_FIT_SHORT for a short pin); a pin shorter than PIN_MIN is left out"""
+        sl = self.screwless_def; zt = self.grip_top(); out = []
+        for l, s in sl.get("pins", self.standoff_at):
+            d = s if self.frame_edge == "s=0" else self.S - s
+            for fit in (PIN_FIT_TALL, PIN_FIT_SHORT):
+                ph = min(PIN_H, (fit + 0.8 * PIN_CHAMFER) * d / zt)
+                if ph >= PIN_H:
+                    break
+            if ph >= PIN_MIN:
+                out.append((l, s, round(ph, 2), sl["hole"] - 2 * fit))
+        return out
+
+    def screwless_features(self):
+        """The screwless version's own parts, in the board frame: (tabs that widen the front plate under the claws and clips,
+        pockets cut into it under the clips, the rest), for a board on the standoffs of screwless_board(). Rigid claws hook
+        over the grip part along the frame edge (the board tilts in under them), elastic clips along clip_edge() snap
+        over it as it is pressed down; both hook with a 45-degree underside, so they print without support. Solid standoffs
+        carry locating pins in the board's holes. With side_pin_h, rigid posts and elastic posts take the side screw holes
+        in place of claws and clips. A board with a cradle gets its cradle, without the screw holes, on a solid riser down to
+        the underside of the front plate, so that where it stands past the plate's rounded corners it still starts on the build plate"""
+        sl = self.screwless_def; Bs = self.screwless_board(); h = Bs.standoffs["h"]; loc = Bs.outline_loc()
+        zb = -h - T
+        if self.cradle_def:
+            c = cradle(self.cradle_def, self.L, self.S, [], self.hole_d)
+            riser = [extrude(f, h + T, dir=(0, 0, -1)) for f in c.faces()
+                     if f.normal_at(f.center()).Z < -0.99 and abs(f.center().Z) < 1e-6]
+            return [], [], [loc * x for x in [c] + riser]
+        lz = self.grip_top() + LIP_PLAY; side = "side_pin_h" in sl
+        arm, lever, delta = self.spring(h); t0 = clip_t0(arm, lever, delta); t1 = round(t0 * CLIP_TAPER, 3)
+        tabs, pockets, solids = [], [], []
+
+        def at(edge, c):
+            return loc * self.edge_plane(edge, c).location
+
+        def tab(edge, c, reach, w):
+            tabs.append(at(edge, c) * box(-reach - TAB_MARGIN, 1.0, -w / 2 - TAB_MARGIN, w / 2 + TAB_MARGIN, zb, -h))
+
+        if side:
+            zp = sl["side_pin_h"]; half = sl["hole"] / 2 - PIN_FIT_TALL; top = zp + half + 1.0; g = SIDE_GAP
+        claw_edge = self.frame_edge; clip_edge = self.clip_edge()
+        for c in sl["claws"]:
+            if side:
+                wt, bb, hb = claw_wall(top - zb)
+                prof = [(-g - wt - bb, zb), (-g, zb), (-g, top), (-g - wt, top), (-g - wt, zb + hb)]
+                f = xz_prism(prof, -CLAW_W / 2, CLAW_W / 2) + diamond_pin(zp, half, -g - 0.01, SIDE_PIN_DEPTH)
+            else:
+                g, ov = CLAW_GAP, CLAW_OVER; hook = lz + ov + HOOK_TIP
+                wt, bb, hb = claw_wall(hook - zb)
+                prof = [(-g - wt - bb, zb), (-g, zb), (-g, lz - g), (ov, lz + ov), (ov, hook), (-g - wt, hook), (-g - wt, zb + hb)]
+                f = xz_prism(prof, -CLAW_W / 2, CLAW_W / 2)
+            solids.append(at(claw_edge, c) * f)
+            tab(claw_edge, c, g + wt + bb, CLAW_W)
+        for c in sl["clips"]:
+            zr = -h - CLIP_POCKET
+            if side:
+                za = zp - half - 1.0
+                prof = [(-g - t0, zr), (-g, zr), (-g, top), (-g - t0, top), (-g - t0, za + t0 - t1), (-g - t1, za)]
+                pin = diamond_pin(zp, half, -g - 0.01, SIDE_PIN_DEPTH)
+                pin -= xz_prism([(SIDE_PIN_DEPTH, zp), (SIDE_PIN_DEPTH + 2, zp), (SIDE_PIN_DEPTH + 2, zp + half + 1),
+                                 (SIDE_PIN_DEPTH - half - 1, zp + half + 1)], -half - 1, half + 1)
+                f = xz_prism(prof, -CLIP_W / 2, CLIP_W / 2) + pin
+            else:
+                g, ov = CLIP_GAP, CLIP_OVER; zh = lz - g; ztip = lz + ov
+                prof = [(-g - t0, zr), (-g, zr), (-g, zh), (ov, ztip), (ov, ztip + HOOK_TIP),
+                        (-g - t1, ztip + HOOK_TIP + ov + g + t1), (-g - t1, zh)]
+                f = xz_prism(prof, -CLIP_W / 2, CLIP_W / 2)
+            solids.append(at(clip_edge, c) * f)
+            pockets.append(at(clip_edge, c) * box(-g - t0 - CLIP_SLIT, -g + CLIP_SLIT, -CLIP_W / 2 - CLIP_SLIT, CLIP_W / 2 + CLIP_SLIT,
+                                                  zr, -h + 1.0))
+            tab(clip_edge, c, g + t0 + CLIP_SLIT, CLIP_W + 2 * CLIP_SLIT)
+        sp = self.standoffs
+        for l, s in self.standoff_at:
+            solids.append(loc * Pos(l, s, -(h + T / 2) / 2) * Cylinder(sp["d"] / 2, h + T / 2))
+            if sp.get("foot"):
+                fh, fd = sp["foot"]
+                solids.append(loc * Pos(l, s, -h + (fh - T / 2) / 2) * Cylinder(fd / 2, fh + T / 2))
+        for l, s, ph, pd in self.pins():
+            r = pd / 2
+            solids.append(loc * Pos(l, s, -0.01) * (Cylinder(r, ph - PIN_CHAMFER + 0.01, align=(Align.CENTER, Align.CENTER, Align.MIN))
+                                                    + Pos(0, 0, ph - PIN_CHAMFER + 0.01) * Cone(r, r - PIN_CHAMFER, PIN_CHAMFER,
+                                                                                               align=(Align.CENTER, Align.CENTER, Align.MIN))))
+        return tabs, pockets, solids
+
+    def screwless_hooks(self):
+        """[(name, solid)] of the parts that hold the board down (claws, clips, side posts), in the board frame, for the checks"""
+        if self.cradle_def:
+            return []
+        _, _, solids = self.screwless_features()
+        names = ([f"claw at l = {c}" for c in self.screwless_def["claws"]]
+                 + [f"clip at {'s' if self.clip_edge()[0] == 'l' else 'l'} = {c}" for c in self.screwless_def["clips"]])
+        return list(zip(names, solids))
+
+    def screwless_strain(self):
+        """(root thickness, tip thickness, strain) of the elastic parts; None for a cradle"""
+        if self.cradle_def:
+            return None
+        arm, lever, delta = self.spring(self.screwless_h())
+        t0 = clip_t0(arm, lever, delta); t1 = round(t0 * CLIP_TAPER, 3)
+        return t0, t1, clip_strain(arm, lever, t0, t1, delta)
+
+    def screwless_ghost(self):
+        """ghost() of screwless_board() with the holes the pins go into (vertical, or along the side for side_pin_h), so that
+        only a pin that misses its hole counts as an overlap"""
+        Bs = self.screwless_board(); g = Bs.ghost(); loc = Bs.outline_loc(); sl = self.screwless_def
+        for l, s, ph, _ in ([] if self.cradle_def else self.pins()):
+            g -= loc * Pos(l, s, 0) * Cylinder(sl["hole"] / 2, 2 * (ph + 1.0))
+        if "side_pin_h" in sl:
+            for c in sl["claws"] + sl["clips"]:
+                g -= loc * Pos(c, self.S / 2, sl["side_pin_h"]) * Rot(90, 0, 0) * Cylinder(sl["hole"] / 2, self.S + 10)
+        return g
+
+    def screwless_zones(self, extra=()):
+        """Plug zones (plug_zones) of the screwless version as solids in the board frame, from the parts and from extra: more
+        boxes in the board frame (the official 3D model's solids), of which only those at least 5 mm along an edge count. A
+        part with plug false (a pin header, a module or a card that reaches an edge but takes no plug) has none, nor has a
+        solid of the official model whose outline lies within such a part's (with its pins under the board), nor one within
+        the thickness of the PCB (a pad round a mounting hole)"""
+        Bs = self.screwless_board(); loc = Bs.outline_loc(); inv = loc.inverse()
+        boxes = [p["box"] for p in self.parts if p.get("plug", True)]
+        quiet = [p["box"] for p in self.parts if not p.get("plug", True)]
+        pcb = next((p["box"] for p in self.parts if p["name"] == "PCB"), None)
+        for bb in extra:
+            pts = [(inv * Pos(x, y, z)).position for x in (bb.min.X, bb.max.X) for y in (bb.min.Y, bb.max.Y) for z in (bb.min.Z, bb.max.Z)]
+            l0, l1 = min(p.X for p in pts), max(p.X for p in pts); s0, s1 = min(p.Y for p in pts), max(p.Y for p in pts)
+            near_l = l0 < 1.0 or l1 > self.L - 1.0; near_s = s0 < 1.0 or s1 > self.S - 1.0
+            b = [l0, l1, s0, s1, min(p.Z for p in pts), max(p.Z for p in pts)]
+            inside = any(all(q[2 * i] - 1.0 <= b[2 * i] and b[2 * i + 1] <= q[2 * i + 1] + 1.0 for i in range(2)) for q in quiet)
+            in_pcb = pcb is not None and pcb[4] - 0.05 <= b[4] and b[5] <= pcb[5] + 0.05
+            if ((near_l and s1 - s0 >= 5.0) or (near_s and l1 - l0 >= 5.0)) and not inside and not in_pcb:
+                boxes.append(b)
+        return [(edge, loc * box(*b)) for edge, b in plug_zones(boxes, self.L, self.S)]
+
+    def bracket(self, series, spacer=False, orient=None, screwless=False):
         if spacer and orient not in (None,) + SPACER_ORIENTS:
             raise ValueError(f"no integrated standoffs in {orient}: on a standing board plate they cannot print without support")
+        if screwless and (spacer or orient not in (None,) + SCREWLESS_ORIENTS or not self.screwless_held()):
+            raise ValueError(f"no screwless version of {self.name} in {orient}" + (" with integrated standoffs" if spacer else ""))
         if orient not in (None, UPRIGHT):
-            return oriented(self, series, spacer, orient)
+            return oriented(self, series, spacer, orient, screwless)
         H = self.L / 2
         s = _l_body(series, H, BOARD_Y0 + self.S)
-        for x, y in self.holes_xy():
+        for x, y in ([] if screwless else self.holes_xy()):
             s -= Pos(x, y, Z0 + T / 2) * Cylinder(self.hole_d / 2, T + 2)
         for c in self.cuts():
             s -= rrect(*c)
@@ -531,6 +847,19 @@ class Board:
         if spacer:
             sp = self.standoffs
             s = add_spacers(s, self.spacer_xy(), sp["h"], sp["d"], sp["pilot"], sp.get("foot"))
+        return self.screwless_on(s, Pos(0, 0, 0)) if screwless else s
+
+    def screwless_on(self, s, M):
+        """Put the screwless version's parts (screwless_features) on a bracket, moved by M from the board frame. Nothing reaches
+        behind the front face of the back plate"""
+        tabs, pockets, solids = self.screwless_features()
+        keep = box(-500, 500, T - 0.01, 500, -500, 500)
+        for t in tabs:
+            s += (M * t) & keep
+        for p in pockets:
+            s -= M * p
+        for f in solids:
+            s += (M * f) & keep
         return s
 
 
@@ -555,6 +884,13 @@ SPACER_ORIENTS = ("upright-portrait", "upright-landscape")   # orientations with
 SD_GAP = 17.0            # gap to the back plate when the microSD end of the board faces the frame, so a finger reaches the card
 POCKET = 1.0             # depth of the pocket that keeps an opening's whole rectangle clear on a standing plate (parts under the
                          # ZERO 3E reach 0.64 mm into the plate where the 45-degree roof of its microSD-end notch leaves material)
+
+
+def variants(B, orient):
+    """(spacer, screwless) of the versions of a board's bracket in an orientation: with holes for standoffs and screws, with
+    integrated standoffs (SPACER_ORIENTS), and screwless (SCREWLESS_ORIENTS, for a board that has a screwless version)"""
+    return ([(False, False)] + ([(True, False)] if orient in SPACER_ORIENTS else [])
+            + ([(False, True)] if orient in SCREWLESS_ORIENTS and B.screwless_held() else []))
 
 
 def shelf_top(series):
@@ -664,7 +1000,7 @@ def din_caps(s):
     return s
 
 
-def oriented(B, series, spacer, orient):
+def oriented(B, series, spacer, orient, screwless=False):
     """Bracket for an orientation other than upright portrait"""
     M = place(B, orient, series)
     kind = orient.split("-")[0]; portrait = orient.endswith("portrait")
@@ -678,7 +1014,7 @@ def oriented(B, series, spacer, orient):
     if kind == "upright":                              # landscape: long side forward, the plate still lies on the build plate
         Hp = S / 2
         s = _l_body(series, Hp, g + L, Hb=max(Hp, xr))
-        for x, y, _ in to(B.holes_xy()):
+        for x, y, _ in ([] if screwless else to(B.holes_xy())):
             s -= Pos(x, y, Z0 + T / 2) * Cylinder(B.hole_d / 2, T + 2)
         for x0, x1, y0, y1, _, _ in map(rect, B.cuts()):
             y0 = max(y0, T + FIL + 1.0)                # an opening that reaches past the board stops short of the gusset
@@ -687,7 +1023,7 @@ def oriented(B, series, spacer, orient):
         s = _finish(s, series, Hp, T + g + L)
         if spacer:
             s = add_spacers(s, [(x, y) for x, y, _ in to(B.spacer_xy())], sp["h"], sp["d"], sp["pilot"], sp.get("foot"))
-        return s
+        return B.screwless_on(s, M) if screwless else s
 
     s = grip_din() if series == "DIN" else grip(series)
     if kind == "flat":                                 # the back plate is the board plate; the board sits beside the grip

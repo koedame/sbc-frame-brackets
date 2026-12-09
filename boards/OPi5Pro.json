@@ -17,5 +17,6 @@
   "openings": [[-4.0, 15.0, 33.5, 47.5], [21.0, 37.7, 10.0, 29.5], [43.7, 60.4, 10.0, 29.5], [66.4, 83.1, 10.0, 29.5]],
   "parts": [
     {"name": "PCB", "box": [0, 89.1, 0, 56.0, 0, 1.6]}
-  ]
+  ],
+  "screwless": {"none": "No screwless version yet: its clips have to sit between the connectors along its edges, and their positions are only on the official mechanical drawing (no 3D model is published), which was not at hand when the screwless versions were added. The screwed versions are unchanged"}
 }

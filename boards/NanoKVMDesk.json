@@ -22,5 +22,6 @@
   "official_models": {
     "3D_KVM_PRO_DESK_plastic_20260508.step": {"rotate": 90, "centre": [0.0, -2.05], "underside": -4.71},
     "3D_KVM_PRO_DESK_print_20260508.step": {"rotate": 90, "centre": [0.0, -2.05], "underside": -4.21}
-  }
+  },
+  "screwless": {"none": "No screwless version: nothing on the case can locate it along its length. The two rear screw holes, the ones the screwed versions use, hold the case's own screws, whose heads sit only 0.5 mm up in their recesses (in the official 3D model of the current case), too shallow for a locating pin, and what those screws hold inside the case is not published, so the version cannot ask for them to be left out. A stop would have to press on the back, which has every port, or the front, which has the screen and the thumbwheel, and the ports are not in the official 3D models, so a stop there cannot be checked against their plugs"}
 }

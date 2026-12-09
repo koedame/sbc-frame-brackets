@@ -20,5 +20,6 @@
   ],
   "official_models": {
     "M2_MAIN_REV1.0.step": {"rotate": 0, "centre": [45.0, 45.0], "underside": -1.498}
-  }
+  },
+  "screwless": {"none": "No screwless version yet: its clips have to sit between the connectors along its edges, and their positions are only in the official 3D model, which was not at hand when the screwless versions were added. The screwed versions are unchanged"}
 }

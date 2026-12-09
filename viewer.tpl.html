@@ -108,10 +108,16 @@ function load(m){
 function apply(){if(!flipGroup)return; frameMesh.visible=show.frame; flipGroup.rotation.y=show.flip?Math.PI:0; flipGroup.children.forEach(o=>{if(o.userData.board)o.visible=show.board})}
 function view(){const b=new THREE.Box3().setFromObject(flipGroup.children[0]);const c=b.getCenter(new THREE.Vector3()),r=b.getSize(new THREE.Vector3()).length()/2;
   const d=new THREE.Vector3(-0.9,1,0.55).normalize(); if(controls){controls.target.copy(c)} camera.position.copy(c).addScaledVector(d,r/Math.sin(camera.fov*Math.PI/360)*1.3); if(controls)controls.update(); else camera.lookAt(c)}
+function held(s){
+  if(s.cradle)return `<dt>Holding</dt><dd>The board snaps into a cradle that is part of the bracket, on a riser ${s.h} mm tall. No screws</dd>`;
+  const many=(n,w)=>`${n} ${w}${n>1?'s':''}`;
+  if(s.side)return `<dt>Holding</dt><dd>${many(s.claws,'rigid post')} and ${many(s.clips,'post')} on springs put pins into the side screw holes. Put the drive against the rigid posts, then press it down between the sprung ones until they click in. No screws</dd><dt>Standoffs</dt><dd>${s.h} mm tall × ${s.n}</dd>`;
+  return `<dt>Standoffs</dt><dd>${s.h} mm tall, ${s.d} mm OD × ${s.n}${s.pins?`, ${s.pins} with locating pins`:''}</dd><dt>Holding</dt><dd>${many(s.claws,'rigid claw')} along one edge and ${many(s.clips,'elastic clip')} (bending strain ${s.strain}% at most). Tilt the board in under the ${s.claws>1?'claws':'claw'}, then press it down at the ${s.clips>1?'clips until they click':'clip until it clicks'}. To take it out, push ${s.clips>1?'a':'the'} clip outwards and lift. No screws</dd>`;
+}
 function info(m){
-  $('#info').innerHTML=`<div class="head"><div class="id">${m.id}</div><h1>${esc(m.title)} · ${esc(m.mount)}${m.spacer?' · integrated standoffs':''}</h1></div>
+  $('#info').innerHTML=`<div class="head"><div class="id">${m.id}</div><h1>${esc(m.title)} · ${esc(m.mount)}${m.spacer?' · integrated standoffs':''}${m.screwless?' · screwless':''}</h1></div>
   <h2>Dimensions</h2><dl><dt>Orientation</dt><dd>${esc(m.orient_label)}</dd><dt>Size</dt><dd class="m">${m.size.join(' x ')} mm</dd><dt>Volume</dt><dd class="m">${m.vol} cm3</dd>${m.min?`<dt>Print time</dt><dd class="m">~${m.min} min (estimate)</dd>`:''}</dl>
-  <h2>Board mounting</h2><dl>${m.spacer?`<dt>Standoffs</dt><dd>${m.boss.h} mm tall, ${m.boss.d} mm OD × ${m.boss.n}</dd><dt>Screws</dt><dd>${m.boss.through?`${esc(m.boss.screw)} from under the plate, through the standoffs into the ${esc(m.boss.through)}`:`${esc(m.boss.screw)} self-tapping (${m.boss.pilot} mm pilot hole)`}</dd>`:`<dt>Holes</dt><dd>${m.hole_d} mm through holes. Bring your own standoffs and screws</dd>`}${m.cradle?`<dt>Cradle</dt><dd>The board snaps into a cradle, ${esc(m.cradle)}, printed separately and screwed on in its place</dd>`:''}</dl>
+  <h2>Board mounting</h2><dl>${m.screwless?held(m.screwless):m.spacer?`<dt>Standoffs</dt><dd>${m.boss.h} mm tall, ${m.boss.d} mm OD × ${m.boss.n}</dd><dt>Screws</dt><dd>${m.boss.through?`${esc(m.boss.screw)} from under the plate, through the standoffs into the ${esc(m.boss.through)}`:`${esc(m.boss.screw)} self-tapping (${m.boss.pilot} mm pilot hole)`}</dd>`:`<dt>Holes</dt><dd>${m.hole_d} mm through holes. Bring your own standoffs and screws</dd>`}${m.cradle?`<dt>Cradle</dt><dd>The board snaps into a cradle, ${esc(m.cradle)}, printed separately and screwed on in its place</dd>`:''}</dl>
   <h2>Mounting</h2>${m.series==='DIN'?'<ul><li>Hooks (0.8 mm) on leaf springs at both sides catch behind the lips. Identical top and bottom</li><li>The roots of the leaf springs rest on the lip edges and take the vertical load. A centre key in the rail channel backs them up</li><li>Push straight on from the front. To remove, put a flat screwdriver in the gap beside a leaf spring and lever it outwards</li></ul>':'<ul><li>Identical hooks (1.0 mm barb) at the top and bottom catch the slots on the top and bottom faces</li><li>A key in the front slot takes the vertical load</li><li>Push straight on from the front. If it will not go on, slide it in from the end of the frame</li></ul>'}
   <h2>Printing</h2><ul><li>${m.orient.startsWith('upright')?'Prints board plate down':'Prints on its side, board plate standing up'}, without supports</li><li>PETG recommended</li></ul>`;
 }
@@ -122,7 +128,7 @@ function list(o){
   for(const m of D.models.filter(x=>x.orient===o)){
     if(m.title!==last){const h=document.createElement('h2');h.textContent=m.title;rows.append(h);last=m.title}
     const b=document.createElement('button');b.className='row';b.type='button';b.dataset.id=m.id;
-    b.innerHTML=`<span>${m.series==='DIN'?'DIN rail':m.series+'x'+m.series}${m.spacer?' + standoffs':''}</span><small>${m.size[0]}x${m.size[1]}</small>`;
+    b.innerHTML=`<span>${m.series==='DIN'?'DIN rail':m.series+'x'+m.series}${m.spacer?' + standoffs':''}${m.screwless?' screwless':''}</span><small>${m.size[0]}x${m.size[1]}</small>`;
     b.addEventListener('click',()=>{load(m);try{history.replaceState(null,'','#'+m.id)}catch(_){}});
     rows.append(b);
   }
@@ -131,7 +137,7 @@ function list(o){
 function pick(m){if(listed!==m.orient)list(m.orient);load(m)}
 sel.addEventListener('change',()=>{  // keep the same board, mount and standoffs in the new orientation (flat and shelf have no standoffs)
   const same=x=>x.orient===sel.value&&cur&&x.name===cur.name&&x.series===cur.series;
-  const m=D.models.find(x=>same(x)&&x.spacer===cur.spacer)||D.models.find(same)||D.models.find(x=>x.orient===sel.value);
+  const m=D.models.find(x=>same(x)&&x.spacer===cur.spacer&&!x.screwless===!cur.screwless)||D.models.find(same)||D.models.find(x=>x.orient===sel.value);
   pick(m);try{history.replaceState(null,'','#'+m.id)}catch(_){}
 });
 function tog(id,k){$(id).addEventListener('click',e=>{show[k]=!show[k];e.currentTarget.setAttribute('aria-pressed',show[k]);apply()})}

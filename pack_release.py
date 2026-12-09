@@ -11,8 +11,9 @@ What a release holds, and why it is cut this way:
       LICENSE.txt        CC BY 4.0
       <mount>/           2020, 4040, DIN35: what you mount it on, which you also know before you look
         3mf/ stl/ step/  the format your slicer or CAD program reads
-          <bracket>_<mount>_<orientation>[_standoffs].<format>
+          <bracket>_<mount>_<orientation>[_standoffs|_screwless].<format>
                          what is left to choose: how the board sits, and whether the standoffs are printed with it
+                         or the board is held without screws
       cradle/            only for a board that snaps into a printed cradle: the cradle, the same for every mount
   fit-test-coupons.zip   the coupons for trying a clearance on your own extrusion before changing the fit
   viewer.html            every model in 3D, to look before downloading
@@ -53,10 +54,8 @@ def layout():
         files = {}
         for series in sb.SERIES:
             for orient in sb.ORIENTS:
-                for spacer in (False, True):
-                    if spacer and orient not in sb.SPACER_ORIENTS:
-                        continue
-                    n = ba.model_id(B, series, spacer, orient)
+                for spacer, screwless in sb.variants(B, orient):
+                    n = ba.model_id(B, series, spacer, orient, screwless)
                     for fmt in MODEL_FORMATS:
                         files[f"{sb.mount_tag(series)}/{fmt}/{n}.{fmt}"] = f"{n}.{fmt}"
         if B.cradle_def:
@@ -74,8 +73,19 @@ def bracket_readme(B, version):
     cradle = "" if not B.cradle_def else f"""
 The board has no mounting holes: it snaps into the cradle in cradle/
 ({name}_cradle), which is screwed onto the bracket. Print one
-cradle too. The same cradle fits every bracket in this zip.
+cradle too, except for a _screwless bracket, which has it built in.
+The same cradle fits every other bracket in this zip.
 """
+    screwless = "" if not B.screwless_held() else (
+        "     _screwless (upright only): the board is held without screws, "
+        + ("in a cradle printed as part\n     of the plate.\n" if B.cradle_def else
+           "by posts printed with\n     the plate, whose pins go into the screw holes in its sides. Tilt it in onto\n"
+           "     the pins of the stiff posts, press it down at the springy posts until\n"
+           "     they click; to take it out, push a springy post outwards.\n" if "side_pin_h" in B.screwless_def else
+           "by claws and\n     clips printed with the plate. Tilt it in under the "
+           + ("claws" if len(B.screwless_def["claws"]) > 1 else "claw") + ", press it down\n     at the "
+           + ("clips until they click; to take it out, push a clip outwards.\n" if len(B.screwless_def["clips"]) > 1 else
+              "clip until it clicks; to take it out, push the clip outwards.\n")))
     return f"""SBC Frame Brackets {version} - {name}
 {REPO}
 
@@ -90,11 +100,11 @@ Pick a file in three steps:
 {rows({f + "/": FORMAT_NOTES[f] for f in MODEL_FORMATS})}
 
   3. In it, the file for how the board sits
-     {name}_<mount>_<orientation>[_standoffs]
+     {name}_<mount>_<orientation>[_standoffs{'|_screwless' if B.screwless_held() else ''}]
 {rows(ORIENT_NOTES)}
 
      _standoffs (upright only): the standoffs are printed as part of the plate.
-     Without it, the plate has through holes for your own standoffs and screws.
+{screwless}     Without {'either' if screwless else 'it'}, the plate has through holes for your own standoffs and screws.
 {cradle}
 Print the 3MF and STL files as they lie, without supports. Pictures of the
 orientations, print settings, screw sizes and how to mount the bracket:

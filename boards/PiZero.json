@@ -5,7 +5,8 @@
     "l = 0 is the microSD end, s = 0 the edge with the mini HDMI and micro USB ports. The GPIO-header edge (s = S) faces the back plate, the ports face out.",
     "The holes are symmetric both ways, so one set fits either way round. The openings at both ends are the microSD notch (15 mm deep); all openings keep 2.5 mm from the holes.",
     "microSD centred 16.9 mm from the port edge (official Zero W drawing).",
-    "The ZERO 3E's pads under the holes are 0.02 mm proud of its PCB, hence its underside at -1.62."
+    "The ZERO 3E's pads under the holes are 0.02 mm proud of its PCB, hence its underside at -1.62.",
+    "Screwless: claws at l = 3 and 62 on the GPIO edge, beyond the ends of the header (plug false, it takes no plug from the edge), and one clip at l = 27.5 on the opposite edge, between the mini HDMI and the data micro USB."
   ],
   "size": [65.0, 30.0],
   "frame_edge": "s=S",
@@ -19,12 +20,13 @@
     {"name": "mini HDMI", "box": [6.8, 18.0, -0.5, 7.5, 1.6, 5.1]},
     {"name": "micro USB (data)", "box": [37.4, 45.4, -1.0, 5.0, 1.6, 4.6]},
     {"name": "micro USB (power)", "box": [50.0, 58.0, -1.0, 5.0, 1.6, 4.6]},
-    {"name": "GPIO header (if fitted)", "box": [7.1, 58.0, 25.2, 30.34, 1.6, 10.1]},
+    {"name": "GPIO header (if fitted)", "box": [7.1, 58.0, 25.2, 30.34, 1.6, 10.1], "plug": false},
     {"name": "camera connector", "box": [61.0, 66.0, 7.0, 23.0, 1.6, 2.9]},
     {"name": "microSD", "box": [-2.5, 12.0, 11.4, 22.4, 1.6, 3.0]}
   ],
   "official_models": {
     "radxa_zero_3w_3d.stp": {"rotate": 0, "centre": [32.495, 15.003], "underside": -1.6},
     "rs109_pcba.stp": {"rotate": 0, "centre": [32.495, 15.003], "underside": -1.62}
-  }
+  },
+  "screwless": {"hole": 2.75, "claws": [3.0, 62.0], "clips": [27.5]}
 }

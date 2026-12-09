@@ -20,5 +20,6 @@
   ],
   "official_models": {
     "LattePanda 3 Delta 3D Model V1.1 20250221.step": {"rotate": 180, "centre": [0.0, 0.0], "underside": -1.2}
-  }
+  },
+  "screwless": {"hole": 3.2, "claws": [3.0, 115.0], "clips": [40.0, 116.0]}
 }
