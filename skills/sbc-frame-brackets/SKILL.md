@@ -131,7 +131,7 @@ Give the user the files from the output directory, named as in step 2:
 Say what is not verified: a new board's bracket has never been printed, its board is simplified to boxes, and the dimensions are only as good as the official source you name.
 Print it in PETG without supports (README "Printing").
 
-The generated files are not committed (`models/` is in `.gitignore`). Release files are built by the repository's workflow when a maintainer pushes a version tag; never create tags or releases yourself.
+The generated files are not committed (`models/` is in `.gitignore`). Release files are built and published by the repository's workflow when a change is merged into `main`; never create tags or releases yourself.
 
 ## 9. Contributing the board
 

@@ -1,6 +1,8 @@
-# Builds and checks every model. On a pull request that touches the generator it only checks;
-# on a version tag (v*) it also publishes a release with one zip per bracket (all its 3MF, STL and STEP files),
-# the fit test coupons in one zip and the viewer attached (pack_release.py), which the README links to through releases/latest/download/<file name>.
+# Builds and checks every model. On a pull request that touches the generator it only checks.
+# When a change to what a release holds reaches main, it publishes the next minor version (v0.<n+1>.0) from that commit;
+# a pushed version tag (v*) or a manual run on main does the same for that tag or for the head of main.
+# A release has one zip per bracket (all its 3MF, STL and STEP files), the fit test coupons in one zip and the viewer
+# attached (pack_release.py), which the README links to through releases/latest/download/<file name>.
 # Every file of a release is listed in SHA256SUMS and has a build provenance attestation (gh attestation verify).
 name: Build
 
@@ -14,9 +16,25 @@ on:
       - "vendor/**"
       - .github/workflows/build.yml
   push:
+    branches: [main]
+    # What ends up in a release: the generator, the boards, the viewer and the license put into each zip.
+    # A change to the README, the workflow or the requirements alone does not change the files, so it is not released.
+    paths:
+      - "*.py"
+      - "boards/*.json"
+      - viewer.tpl.html
+      - "vendor/**"
+      - LICENSE-CC-BY-4.0.txt
     tags: ["v*"]
+  workflow_dispatch:
 
 permissions: {}
+
+# Releases run one at a time, so the next version is worked out after the one before is published.
+# A push that arrives while one runs waits; if several wait, only the newest runs, and its release holds them all.
+concurrency:
+  group: ${{ github.event_name == 'pull_request' && format('check-{0}', github.run_id) || 'release' }}
+  cancel-in-progress: false
 
 jobs:
   check:
@@ -38,9 +56,43 @@ jobs:
       - run: python build_all.py --check --coupons --out models
       - run: python pack_release.py --models models --out dist
 
+  # Works out which version to publish: the pushed tag, or one minor version up from the latest v* tag for a push
+  # to main or a manual run on main. Nothing is published if the commit already has a version tag.
+  version:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      tag: ${{ steps.next.outputs.tag }}
+    steps:
+      - id: next
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            tag="$GITHUB_REF_NAME"
+          elif [ "$GITHUB_REF" != refs/heads/main ]; then
+            echo "::error::A release is only published from main, not from $GITHUB_REF"; exit 1
+          else
+            # Lines are "<sha> refs/tags/<name>", and "<sha> refs/tags/<name>^{}" for the commit of an annotated tag.
+            refs=$(git ls-remote --tags "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" 'refs/tags/v*')
+            names() { sed -e 's#^.*refs/tags/##' -e 's#\^{}$##' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -uV; }
+            here=$(grep "^$GITHUB_SHA" <<< "$refs" | names || true)
+            if [ -n "$here" ]; then
+              echo "$GITHUB_SHA is already released as $here"; tag=""
+            else
+              last=$(names <<< "$refs" | tail -n 1)
+              IFS=. read -r major minor _ <<< "${last#v}"
+              tag="v${major:-0}.$(( ${minor:-0} + 1 )).0"
+              echo "Latest release ${last:-none}, publishing $tag from $GITHUB_SHA"
+            fi
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+
   # Builds with a read-only token. The job that can publish and attest never runs the build or pip.
   pack:
-    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    needs: version
+    if: needs.version.outputs.tag != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -58,7 +110,7 @@ jobs:
       - run: python build_all.py --check --coupons --out models
       - name: Pack the release files
         env:
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           # One zip per bracket, the coupons in one zip and viewer.html (the layout is in pack_release.py, which stops if
           # a file in models/ would be left out). A release holds at most 1000 files.
@@ -74,7 +126,7 @@ jobs:
           compression-level: 0
 
   release:
-    needs: pack
+    needs: [version, pack]
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     permissions:
@@ -93,12 +145,25 @@ jobs:
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+          TAG: ${{ needs.version.outputs.tag }}
         run: |
           n=$(ls dist | wc -l)
           # Upload to a draft first, so releases/latest never points at a release with only some of the files.
-          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
-            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" --generate-notes
+          if [ "$GITHUB_REF_TYPE" = tag ]; then
+            gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 ||
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --draft --title "$TAG" --generate-notes
+          else
+            # The tag does not exist yet: publishing the draft creates it on this commit. A draft of the same version
+            # left by an earlier run that stopped part way was built from another commit, so its files are dropped with it.
+            draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft,targetCommitish \
+              --jq 'if .isDraft then .targetCommitish else "published" end' 2>/dev/null || true)
+            if [ "$draft" = published ]; then echo "::error::$TAG is already published"; exit 1; fi
+            if [ -n "$draft" ] && [ "$draft" != "$GITHUB_SHA" ]; then
+              gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes; draft=""
+            fi
+            [ -n "$draft" ] ||
+              gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "$TAG" --generate-notes
+          fi
           # GitHub's secondary rate limit can stop a large upload part way. Each try (and a re-run of the job)
           # uploads only the files the release does not have yet, and drops any upload that did not finish.
           for try in 1 2 3 4 5; do
