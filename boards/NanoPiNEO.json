@@ -1,0 +1,22 @@
+{
+  "title": "FriendlyELEC NanoPi NEO / NEO-LTS / NEO Air / NEO Air-LTS",
+  "notes": [
+    "40 x 40 mm, four 3.0 mm holes 35.4 mm apart, 2.3 mm from the edges (official dimension drawings, DXF, of the NanoPi NEO 1606, V1.1-1608, V1.31-1703 and V1.4-1801; the outline and the holes are the same in all four). The NEO-LTS on sale now is the same board: its product page links the same wiki page and drawing.",
+    "l = 0 is the microSD end: the slot is on top, 0 to 13.9 mm from that end and 5.4 to 19.8 mm from the s = 0 edge, and the card sticks out 2.5 mm past the end. The micro USB power port is at this end too, 25.9 to 34.7 mm from s = 0. In upright landscape and shelf portrait this end faces the frame, 17 mm away: room for a finger on the microSD card, but not for a straight micro USB plug (use a right-angle plug, or power the board through the GPIO header). Ethernet (17.5 to 33.5 mm from s = 0) and USB-A (9.0 to 14.7 mm) are at the l = L end and stick out 4.9 and 4.0 mm past it. The 2 x 12 GPIO header runs along s = S, which faces the back plate; the 1 x 12 header runs along s = 0.",
+    "The SoC and the memory are under the board. The official heatsink drawing for the NEO puts the heatsink under the board on feet 3.5 mm tall at the four corners, so nothing under the board reaches further than 3.5 mm: the standoffs are 5 mm tall. They are 4.6 mm across, twice the holes' distance from the edges, so that they do not stand out beyond the board; the nearest pad under the board is 2.96 mm from a hole centre. That heatsink takes the four mounting holes, so a NEO with it fitted does not go on these brackets. V1.4 has two more holes for a heatsink; no drawing of a heatsink that uses them is published.",
+    "The holes are 2.3 mm from the edges, closer than on any other board, and the plate does not stand out beyond the board. The walls between the holes and the edges of the plate are 0.8 mm, too thin for the 0.5 mm chamfer on the build plate, so it is 0.3 mm on the upright models, which print with the plate on the build plate (the \"chamfer 0.5 failed\" message). The plate's corners next to the holes are rounded 2.3 mm, round the hole, not 3.5 mm. The countersinks of the flat brackets, 5.6 mm across, break through the edges of the plate by 0.5 mm.",
+    "No notch: the microSD slot is on top.",
+    "The NanoPi NEO Air and NEO Air-LTS have the same outline and holes (official dimension drawings, DXF, of the NEO Air 1608 and V1.1-1708; the V1.1-1708 drawing shows the board turned round 180 degrees): 3.2 mm holes, within 0.03 mm of the NEO's, and the microSD slot on top at the same place. On the Air the micro USB power port (25.9 to 34.7 mm from s = 0) and the camera connector are at the l = L end, which never faces the frame, and the antenna connector is on top at the l = 0 end, 29.5 to 33.6 mm from s = 0. Its 2 x 12 header runs along s = 0 and the 1 x 12 header along s = S. Its SoC and memory are under the board too, and FriendlyELEC sells the same heatsink for it; the nearest pad under the board is 2.96 mm from a hole centre, as on the NEO. The Air-LTS product page links the NEO Air wiki page and its drawings.",
+    "Parts: only the PCB. The thickness of the board and the heights of its parts are not published; the PCB is shown 1.6 mm thick. No official 3D model is published. In a copy of this definition, the Ethernet, USB-A and micro USB ports and the microSD card were checked as boxes 30 mm tall: no bracket touches them. So were, in another copy, the NEO Air's micro USB port, camera connector, antenna connector and microSD card, as drawn on both drawings."
+  ],
+  "size": [40.0, 40.0],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=0",
+  "holes": [[2.3, 2.3], [2.3, 37.7], [37.7, 2.3], [37.7, 37.7]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 5.0, "d": 4.6, "pilot": 2.2, "screw": "M2.5"},
+  "parts": [
+    {"name": "PCB", "box": [0, 40.0, 0, 40.0, 0, 1.6]}
+  ],
+  "screwless": {"none": "No screwless version: the claws would have to sit along the GPIO edge, where the 2 x 12 header runs to 4.7 mm from each corner, and the clips along the opposite edge, where the 1 x 12 header does the same, or at an end, where the microSD card and the micro USB port, or the Ethernet and USB-A ports, leave no 6 mm clear of their plugs. The screwed versions are unchanged"}
+}

@@ -1,0 +1,23 @@
+{
+  "title": "FriendlyELEC NanoPi Duo2",
+  "notes": [
+    "55 x 25.4 mm, four 2.2 mm holes 45.29 x 21.34 mm apart, 2.03 mm from the long edges, 7.56 mm from the microSD end and 2.15 mm from the other (official dimension drawing, DXF, of the NanoPi Duo2 V1.1; the board on it is marked V1.1 2405, and the product page gives V1.1). The four corners are rounded 1.6 mm.",
+    "l = 0 is the microSD end: the slot is under the board, 0.1 to 13.9 mm from that end and 6.3 to 20.7 mm from the s = 0 edge (the drawing does not show the card). The USB-C port, which powers the board, is on top at this end, 8.2 to 17.2 mm from s = 0, and sticks out 0.7 mm; the button K1 is beside it at the s = 0 corner. Every setup needs power, so this end never faces the frame: in upright landscape and shelf portrait the l = L end does, 4 mm from the back plate. The camera connector is under the board at that end, and a camera's flat cable goes into it from past the end. The two 1 x 16 pin headers run along both long edges, from l = 9.9 to 50.5: GPIO2, with the USB host and Ethernet pins, along s = 0, on the side of K1, which faces the back plate, and GPIO1 along s = S.",
+    "The SoC and the Wi-Fi chip are on top of the board. Under it are the memory, the microSD slot, the camera connector and small parts, whose heights are not published, so the standoffs are 5 mm tall, as for the Raspberry Pi. They are 4 mm across, just under twice the holes' distance from the long edges (4.06 mm), so that they do not stand out beyond the board; the nearest pad under the board is 2.19 mm from a hole centre. M2 with a 1.7 mm pilot, as on VIM1S.",
+    "The pin headers are not fitted when the board is sold: FriendlyELEC gives its weight without them and does not say how long they are. The brackets take them pointing up, away from the plate, or not fitted; Ethernet and the USB host ports are only on these pins, so their wires plug in from above. Soldered pointing down, as for a breadboard, their pins would reach further under the board than 5 mm. Their plastic starts 2.31 mm from the hole centres, clear of 4 mm standoffs, so a board with them pointing down goes on a version without integrated standoffs, on standoffs taller than its pins.",
+    "The holes are 2.03 mm from the long edges, closer than on any other board, and the plate does not stand out beyond the board. The 0.5 mm chamfer on the build plate cannot be made beside them, so it is 0.3 mm on the upright models, which print with the plate on the build plate (the \"chamfer 0.5 failed\" message). The plate's corners at the l = L end are rounded 2.03 mm, round the holes, not 3.5 mm. The countersinks of the flat brackets, 4.5 mm across, break through the long edges of the plate by 0.22 mm and the l = L end by 0.10 mm.",
+    "The opening at the microSD end is the notch for the card (15 mm deep), 1.4 mm clear of the standoffs beside it.",
+    "Parts: only the PCB. The thickness of the board and the heights of its parts are not published; the PCB is shown 1.6 mm thick. No official 3D model is published. In a copy of this definition, the USB-C port, K1, the microSD card (from 4 mm under the board and 2.5 mm past the end), the camera connector and both pin headers, pointing up, were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [55.0, 25.4],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=0",
+  "holes": [[7.56, 2.032], [7.56, 23.368], [52.848, 2.032], [52.848, 23.368]],
+  "hole_d": 2.4,
+  "standoffs": {"h": 5.0, "d": 4.0, "pilot": 1.7, "screw": "M2"},
+  "openings": [[-4.0, 15.0, 6.0, 20.0]],
+  "parts": [
+    {"name": "PCB", "box": [0, 55.0, 0, 25.4, 0, 1.6]}
+  ],
+  "screwless": {"none": "No screwless version: the pin headers run along both long edges from l = 9.9 to 50.5, so the claws, along s = 0, and the clips, along s = S, would all have to stand within 10 mm of the USB-C end, and that end itself has the USB-C port and K1. The l = L end, with the camera connector, would be free to lift. The screwed versions are unchanged"}
+}

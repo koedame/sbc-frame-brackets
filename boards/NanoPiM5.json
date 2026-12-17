@@ -1,0 +1,22 @@
+{
+  "title": "FriendlyELEC NanoPi M5 / M6V2",
+  "notes": [
+    "90 x 62 mm, four holes 84 x 44 mm apart, 3 mm from the short ends and from the s = 0 edge (official 2D drawings, DXF, of the NanoPi M5 2411 and the NanoPi M6V2 2603; the outline and the holes are the same on both). The drawings give each hole as a 6 mm pad and no drill size; the schematics (NanoPi M5 LP5 2411, NanoPi M6V2 2603) list the four as \"3MM HOLE\", so they are 3.0 mm, for M2.5 screws.",
+    "l = x and s = y of the drawings (top view). s = 0 is the edge with the buttons on top (68 to 83 mm from l = 0) and the MIPI camera and display connectors under the board (8 to 59 mm on the M5, 8 to 42 mm on the M6V2); it faces the back plate, 4 mm from it in upright portrait and from the frame in shelf landscape, so a ribbon cable there has to bend straight away. Every plug-in port (HDMI, Ethernet, USB and the USB-C power port) is along s = S and sticks out about 1.6 mm past it, so that edge never faces the frame.",
+    "l = L is the microSD end: the slot is on top, at the end, 11 to 23 mm from s = 0 on the M5 and 27 to 39 mm on the M6V2, and the card does not stick out past the end. The fan and RTC connectors are at this end too. It faces the frame in upright landscape and shelf portrait, 17 mm away.",
+    "The outline has shallow recesses that the plate does not follow: 0.5 mm along the l = 0 end 8 to 25 mm from s = 0 on the M5, 0.5 to 0.75 mm along s = 0 at the buttons on both boards, and 0.7 mm along the l = L end 5 to 22 mm from s = 0 on the M6V2. The tabs that carry ports past s = S (to 1.4 mm on the M5, 1.6 mm on the M6V2) are not on the plate.",
+    "An M.2 2280 SSD goes under the board (M.2 Key-M, the NVMe slot, along the middle of the board). How far it and the other parts under the board reach is not published, so the standoffs are 8 mm tall like those for the other boards with an M.2 slot underneath (ROCK5B, M2, LP3Delta, OPi5Pro). Not checked with an SSD fitted. They are 5.4 mm across, as on ROCK5B: the nearest part under the board is 3.06 mm from a hole centre on the M6V2 and 3.2 mm on the M5.",
+    "The NanoPi M6, which the shop no longer lists, has the same outline, holes and microSD slot as the M6V2 (official 2D drawing NanoPi M6 2405; schematic 2405, four \"3MM HOLE\").",
+    "Parts: only the PCB. The product page of the M5 gives the board as 1.6 mm thick (the M6V2's gives no thickness); the heights of its parts are not published. No official 3D model is published. In a copy of this definition, the ports along both long edges, the buttons, the MIPI connectors, the connectors at the ends and the microSD slot of both boards were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [90.0, 62.0],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=L",
+  "holes": [[3.0, 3.0], [3.0, 47.0], [87.0, 3.0], [87.0, 47.0]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 8.0, "d": 5.4, "pilot": 2.2, "screw": "M2.5"},
+  "parts": [
+    {"name": "PCB", "box": [0, 90.0, 0, 62.0, 0, 1.6]}
+  ],
+  "screwless": {"none": "No screwless version: the clips would have to sit along s = S, where the ports run from 2 to 88 mm, or at the l = 0 end, between connectors whose heights are not published, and the claws along s = 0 between the buttons and the MIPI connectors. Their positions are only on 2D drawings with no heights and no 3D model is published, so the plug zones the claws and clips must keep out of cannot be checked. The screwed versions are unchanged"}
+}

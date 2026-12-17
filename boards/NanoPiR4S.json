@@ -1,0 +1,22 @@
+{
+  "title": "FriendlyELEC NanoPi R4S",
+  "notes": [
+    "66 x 66 mm with 2 mm corners, four 3 mm holes at (3, 3), (63, 3), (16.5, 63) and (63, 63), 3 mm from the edges (official dimension drawing, DXF, of the NanoPi R4S 4GB 2008, and its schematic). The drawing has no drill data. The schematic (sheet 20, \"Holes\") lists four \"3MM HOLE\" parts, connected to nothing, and seven \"2MM_HOLE\" parts, connected to ground. On the drawing the seven 4.0 mm pads, on both copper layers, are the 2 mm holes, and the four 1.0 mm circles on both copper layers, with no pad round them and no other pad within 2.4 mm, are the 3 mm holes. That is how the drawings of FriendlyELEC's other boards of the same years show their holes, in the same numbers as their schematics: a copper pad round every hole connected to ground (6.0 mm round a 3 mm hole on the M5 and the NEO3 Plus, 4.0 mm round a 2 or 2.5 mm hole on the R5S-LTS, R6C, R5C and R28S), and only a 1.0 mm circle at every unconnected 3 mm hole (R5S-LTS and R6C). FriendlyELEC's photo of the board shows the four large holes without copper there. The 1GB 2008 drawing has the 1.0 mm circles at the same places. M2.5, as for the other boards with 3 mm holes. The 2 mm holes, four of them 2 mm from the side edges and touching them, are not used.",
+    "l = 66 - y and s = x of the drawing (top view). l = 0 is the end with the two Ethernet ports, which stick out 2.0 mm past it (15.1 to 31.0 and 35.9 to 51.8 mm from s = 0), the USB-C power port (55.7 to 64.6 mm), which sticks out 2.0 mm too, and the K1 button (6.3 to 13.7 mm). l = L is the microSD end: the slot is on top, 44.7 to 59.3 mm from s = 0, and the card sticks out 2.5 mm past the end. The two USB-A ports are at that end too (7.3 to 20.5 and 27.0 to 40.2 mm from s = 0). It faces the frame in upright landscape and shelf portrait, 17 mm away: room for a finger on the card, but not for USB-A plugs. The board is not turned the other way round because every setup needs power and a network. s = 0 faces the back plate; the 2 x 5 header stands 0.6 mm from it, from l = 14.0 to 19.1. The 4-pin USB header stands 0.6 mm from s = S, from l = 8.4 to 11.0.",
+    "The outline has a notch 2 mm deep in each side edge from l = 58.0 to 59.7, a recess 1.2 mm deep in s = 0 from l = 32.2 to 39.2, and a tab 0.6 mm past l = 0 from s = 53 to 65. The plate does not follow them.",
+    "The SoC and the memory are on top of the board. Under it the drawing has only small surface-mount parts, none larger than about 4 x 4 mm, and no M.2 slot, so the standoffs are 5 mm tall, as for the Raspberry Pi. They are 6 mm across, twice the holes' distance from the edges, so that they do not stand out beyond the board; the nearest pad under the board is 3.36 mm from a hole centre, and the nearest part outline 3.14 mm.",
+    "No notch: the microSD slot is on top.",
+    "Screwless: the claws stand along s = 0 at the two corners, clear of the 2 x 5 header, of the recess and of the notches. The clips stand along s = S between the 4-pin header and the notch, where there are only the flat pads of the 2 mm holes within 1 mm of the edge.",
+    "Parts: only the PCB. The thickness of the board and the heights of its parts are not published; the PCB is shown 1.6 mm thick. No official 3D model is published. In a copy of this definition, the Ethernet, USB-C and USB-A ports, the K1 button, the microSD slot and card and the three pin headers by the edges (plug false) were checked as boxes 30 mm tall: no bracket touches them, and no claw or clip of the screwless version is in their plug zones."
+  ],
+  "size": [66.0, 66.0],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=L",
+  "holes": [[3.0, 3.0], [63.0, 3.0], [16.5, 63.0], [63.0, 63.0]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 5.0, "d": 6.0, "pilot": 2.2, "screw": "M2.5"},
+  "parts": [
+    {"name": "PCB", "box": [0, 66.0, 0, 66.0, 0, 1.6]}
+  ],
+  "screwless": {"hole": 3.0, "claws": [3.0, 63.0], "clips": [27.0, 39.0]}
+}

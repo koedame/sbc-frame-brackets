@@ -252,11 +252,24 @@ def _l_body(series, H, depth, Hb=None):
     return s
 
 
-def _finish(s, series, H, yo):
+def corner_r(e, top, sg, holes, hole_r):
+    """Radius of the plate's outer corner at (e, top), on the side sg of the plate. CORNER_R, unless the arc would leave a
+    hole in the corner less wall than the bed chamfer needs on both sides of it; then the hole's distance from the nearer
+    edge, so that the arc leaves it the wall that the edges do"""
+    r = CORNER_R
+    for x, y in holes:
+        dx, dy = sg * (e - x), top - y
+        if max(dx, dy) < CORNER_R and CORNER_R - math.hypot(CORNER_R - dx, CORNER_R - dy) - hole_r < 2 * BED_CHAMFER:
+            r = min(r, dx, dy)
+    return r
+
+
+def _finish(s, series, H, yo, holes=(), hole_r=0.0):
     """Round the outer corners, lower the back plate outside the hook roots, chamfer the outline on the build plate"""
     for sg in (1, -1):
-        cx = sg * (H - CORNER_R); cy = yo - CORNER_R
-        s -= box(*sorted((cx, sg * (H + 1))), cy, yo + 1, Z0 - 1, Z0 + T + 1) - Pos(cx, cy, Z0 + T / 2) * Cylinder(CORNER_R, T + 4)
+        r = corner_r(sg * H, yo, sg, holes, hole_r)
+        cx = sg * (H - r); cy = yo - r
+        s -= box(*sorted((cx, sg * (H + 1))), cy, yo + 1, Z0 - 1, Z0 + T + 1) - Pos(cx, cy, Z0 + T / 2) * Cylinder(r, T + 4)
     xr = xr_of(series)
     zl = Z0 + T + FIL + 1.0; drop = W / 2 - zl
     if H - xr > 1.0:
@@ -843,7 +856,7 @@ class Board:
             s -= Pos(x, y, Z0 + T / 2) * Cylinder(self.hole_d / 2, T + 2)
         for c in self.cuts():
             s -= rrect(*c)
-        s = _finish(s, series, H, T + BOARD_Y0 + self.S)
+        s = _finish(s, series, H, T + BOARD_Y0 + self.S, self.holes_xy(), self.hole_d / 2)
         if spacer:
             sp = self.standoffs
             s = add_spacers(s, self.spacer_xy(), sp["h"], sp["d"], sp["pilot"], sp.get("foot"))
@@ -981,10 +994,10 @@ def _vopen(a0, a1, b0, b1, lo, hi, top):
     return out
 
 
-def _round_top(s, kind, lo, hi, top, n0, n1):
+def _round_top(s, kind, lo, hi, top, n0, n1, holes, hole_r):
     """Round the two top corners of a standing plate (the bottom ones stay square: a rounded bottom corner would overhang)"""
-    R = CORNER_R
     for e, sg in ((hi, 1), (lo, -1)):
+        R = corner_r(e, top, sg, holes, hole_r)
         sk = Pos(e - sg * (R - 1) / 2, top - (R - 1) / 2) * Rectangle(R + 1, R + 1) - Pos(e - sg * R, top - R) * Circle(R)
         s -= _vcut(kind, sk, n0 - 0.01, n1 + 0.01)
     return s
@@ -1020,7 +1033,7 @@ def oriented(B, series, spacer, orient, screwless=False):
             y0 = max(y0, T + FIL + 1.0)                # an opening that reaches past the board stops short of the gusset
             if y1 - y0 > 2 * WIN_R + 0.1 and x1 - x0 > 2 * WIN_R + 0.1:
                 s -= rrect(x0, x1, y0, y1)
-        s = _finish(s, series, Hp, T + g + L)
+        s = _finish(s, series, Hp, T + g + L, [(x, y) for x, y, _ in to(B.holes_xy())], B.hole_d / 2)
         if spacer:
             s = add_spacers(s, [(x, y) for x, y, _ in to(B.spacer_xy())], sp["h"], sp["d"], sp["pilot"], sp.get("foot"))
         return B.screwless_on(s, M) if screwless else s
@@ -1063,12 +1076,14 @@ def oriented(B, series, spacer, orient, screwless=False):
         s -= _vcut(kind, Polygon((a0, b0), (a1, b0), (a1, b1 - POCKET), (a0, b1 - POCKET), align=None), n1 - POCKET, n1 + 0.01)
         s -= _vcut("shelf" if kind == "flat" else "flat",
                    Polygon((n1 - POCKET, b1 - POCKET - 0.01), (n1 + 0.01, b1 - POCKET - 0.01), (n1 + 0.01, b1 + 0.01), align=None), a0, a1)
-    s = _round_top(s, kind, lo, hi, top, n0, n1) if kind == "flat" else _round_top_far(s, hi, top, n0, n1)
+    plate_holes = [(ac(p), p[2]) for p in to(B.holes_xy())]
+    s = (_round_top(s, kind, lo, hi, top, n0, n1, plate_holes, B.hole_d / 2) if kind == "flat"
+         else _round_top_far(s, hi, top, n0, n1, plate_holes, B.hole_d / 2))
     return bed_chamfer(s)
 
 
-def _round_top_far(s, hi, top, n0, n1):
+def _round_top_far(s, hi, top, n0, n1, holes, hole_r):
     """Shelf: round only the top corner at the far end (the root end is held by the rib)"""
-    R = CORNER_R
+    R = corner_r(hi, top, 1, holes, hole_r)
     sk = Pos(hi - (R - 1) / 2, top - (R - 1) / 2) * Rectangle(R + 1, R + 1) - Pos(hi - R, top - R) * Circle(R)
     return s - _vcut("shelf", sk, n0 - 0.01, n1 + 0.01)

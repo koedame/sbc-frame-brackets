@@ -1,0 +1,22 @@
+{
+  "title": "FriendlyELEC NanoPi R5S-LTS / R6S / R6C",
+  "notes": [
+    "90 x 62 mm, four holes 84 x 56 mm apart, 3 mm from every edge (official 2D drawings, DXF, of the NanoPi R5S-LTS 2308, the NanoPi R6S 2208 and the NanoPi R6C 2302; the outline, the holes and the microSD end are the same on all three). The drawings show these holes only as 1.0 mm circles on both sides, with no pad. The schematics (R5S-LTS 2308, R6S 2208, R6C 2302) list them as \"3MM HOLE\" connected to nothing, so they are unplated 3.0 mm holes, for M2.5 screws; the R6C's fifth such hole, H9, is inside the board. The 4.0 mm pads 2 mm from the short ends (35 mm apart on the R5S-LTS and R6S, 45.7 mm on the R6C) are the \"2MM_HOLE\" parts of the schematics, 2 mm holes plated and connected to ground, not mounting holes.",
+    "l = x and s = y + 2 of the drawings (top view; their y runs from -2 to 60). s = 0 faces the back plate, 4 mm from it in upright portrait and from the frame in shelf landscape. On the R5S-LTS and R6S it has the USB-A ports (two USB 3.0 on the R5S-LTS, USB 2.0 and USB 3.0 on the R6S, 52 to 84 mm from l = 0, flush with the edge) and the infrared receiver, so the USB-A ports cannot be used in those two orientations. On the R6C it has the status LEDs and the 30-pin GPIO header (2 x 15, 2.54 mm pitch, pins 47 to 83 mm from l = 0 and 1.7 and 4.3 mm from s = 0, pointing up); nothing plugs in sideways there. The ports are along s = S (HDMI, Ethernet and the USB-C power port; on the R6C also USB-A) and stick out up to 3.4 mm past it; that edge never faces the frame. The board is not turned the other way round because every setup needs power and a network.",
+    "l = L is the microSD end: the slot is on top, 22 to 34 mm from s = 0 on the R5S-LTS and R6S and 18 to 30 mm on the R6C, and the card sticks out 2.5 mm past the end. It faces the frame in upright landscape and shelf portrait, 17 mm away. The USER button is at the l = 0 end.",
+    "The holes are 3 mm from the edges, and the plate does not stand out beyond the board. The outline has a notch 4 mm wide and 1 mm deep in the middle of s = 0 on the R5S-LTS and R6S that the plate does not follow.",
+    "An M.2 2280 SSD goes under the R5S-LTS and the R6C (M.2 Key-M, the NVMe slot, 11 to 33 mm from s = 0 on the R6C and along the middle on the R5S-LTS); the R6S has no M.2 slot. The R6C also has the RTC battery holder and the debug connector under the board; the debug connector sticks out 1.7 mm past s = S. How far the SSD and the other parts under the board reach is not published, so the standoffs are 8 mm tall like those for the other boards with an M.2 slot underneath (ROCK5B, M2, LP3Delta, OPi5Pro). Not checked with an SSD fitted. They are 5 mm across; the nearest part under the board is 2.81 mm from a hole centre (R6S).",
+    "The NanoPi R5S, which the shop no longer lists, has the same outline and holes as the R5S-LTS (official 2D drawing NanoPi R5S 2204).",
+    "Parts: only the PCB. The product pages give the boards as 1.6 mm thick; the heights of their parts are not published. No official 3D model is published. In copies of this definition, the ports along both long edges, the GPIO header, the buttons and the microSD cards of all three boards were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [90.0, 62.0],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=L",
+  "holes": [[3.0, 3.0], [3.0, 59.0], [87.0, 3.0], [87.0, 59.0]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 8.0, "d": 5.0, "pilot": 2.2, "screw": "M2.5"},
+  "parts": [
+    {"name": "PCB", "box": [0, 90.0, 0, 62.0, 0, 1.6]}
+  ],
+  "screwless": {"none": "No screwless version: the claws would have to sit along s = 0, beside the USB-A ports of the R5S-LTS and R6S or the GPIO header of the R6C, and the clips along s = S, where the ports run from 6 to 84 mm, or at the l = 0 end beside the USER button. Their positions are only on 2D drawings with no heights and no 3D model is published, so the plug zones the claws and clips must keep out of cannot be checked. The screwed versions are unchanged"}
+}
