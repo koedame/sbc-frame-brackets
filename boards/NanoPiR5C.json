@@ -1,0 +1,23 @@
+{
+  "title": "FriendlyELEC NanoPi R5C",
+  "notes": [
+    "58 x 58 mm, three holes: one 2.5 mm from the USB-A edge, in the middle of it, and two 2 mm from the ends, 34.3 mm from the USB-A edge (official 2D drawing, DXF, of the NanoPi R5C 2209). The drawing gives each hole as a 4 mm pad and no drill size; the schematic (R5C 2209) lists the three as \"2MM_HOLE\", so they are 2.0 mm, for M2 screws, and the version without standoffs has 2.4 mm holes as on VIM1S.",
+    "l = 58 - y and s = x of the drawing (top view), so that the USB-A edge (x = 0, two USB 3.0 ports flush with it) is s = 0, which faces the back plate, 4 mm from it in upright portrait and from the frame in shelf landscape: the USB-A ports cannot be used in those two orientations. The two Ethernet ports, HDMI and the USB-C power port are along s = S and stick out 2.3 mm past it; that edge never faces the frame. The board is not turned the other way round because every setup needs power and a network.",
+    "l = 0 is the microSD end: the slot is on top, 19 to 31 mm from s = 0, and the card sticks out 2.6 mm past the end, which never faces the frame. Nothing plugs in at the l = L end, which faces the frame in upright landscape and shelf portrait, 4 mm away.",
+    "The l = L end has a notch 2 to 3.9 mm deep, 16 to 32.2 mm from s = 0. The plate does not stand out beyond the board, so the opening that runs out past l = L follows it (from 13 mm, past the notch's rounded corner, to 32.16 mm, the end of the notch; there the rounded corner of the opening leaves the plate up to 0.45 mm past the notch's edge). The hole next to it is 2 mm from the end; the countersink of the flat brackets, 4.5 mm across, reaches 0.1 mm into the opening. In upright landscape, where the l = L end is 4 mm from the back plate, the opening is too short to cut beside the gusset, and the plate fills the notch as it fills the 4 mm gap along the rest of that end.",
+    "The holes are 2 mm from the ends, and the plate does not stand out beyond the board. The walls between the holes and the ends of the plate are 0.8 mm, too thin for the 0.5 mm chamfer on the build plate, so it is 0.3 mm on the upright models (the \"chamfer 0.5 failed\" message), and the countersinks of the flat brackets, 4.5 mm across, break through the ends by 0.3 mm.",
+    "An M.2 2230 card (M.2 Key E, for Wi-Fi) goes under the board at the microSD end. How far it and the other parts under the board reach is not published, so the standoffs are 8 mm tall like those for the other boards with an M.2 slot underneath (ROCK5B, M2, LP3Delta, OPi5Pro). Not checked with a card fitted. They are 3.8 mm across, so that they do not stand out beyond the board (one hole is 1.96 mm from the l = 0 end); the nearest part under the board is 2.22 mm from a hole centre.",
+    "Parts: only the PCB. The product page gives the board as 1.6 mm thick; the heights of its parts are not published. No official 3D model is published. In a copy of this definition, the USB-A, Ethernet, HDMI and USB-C ports and the microSD card were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [58.0, 58.0],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=0",
+  "holes": [[1.96, 34.32], [41.0, 2.5], [56.0, 34.32]],
+  "hole_d": 2.4,
+  "standoffs": {"h": 8.0, "d": 3.8, "pilot": 1.7, "screw": "M2"},
+  "openings": [[54.1, 62.0, 13.0, 32.16]],
+  "parts": [
+    {"name": "PCB", "box": [0, 58.0, 0, 58.0, 0, 1.6]}
+  ],
+  "screwless": {"none": "No screwless version: the claws would have to sit along s = 0 beside the two USB-A ports, which leave 28 mm between them, and the clips along s = S, where the Ethernet, HDMI and power ports run from 1.4 to 56.3 mm, or at the l = 0 end beside the microSD card. The ports' positions are only on a 2D drawing with no heights and no 3D model is published, so the plug zones the claws and clips must keep out of cannot be checked. The screwed versions are unchanged"}
+}

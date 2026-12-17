@@ -1,0 +1,21 @@
+{
+  "title": "FriendlyELEC NanoPi R6C",
+  "notes": [
+    "90 x 62 mm, four holes 86 x 45.7 mm apart, 2 mm from the short ends and 8.15 mm from the long edges (official 2D drawing, DXF, of the NanoPi R6C 2302). The drawing gives each hole as a 4 mm pad and no drill size; the schematic (R6C 2302) lists the four as \"3MM HOLE\", so they are 3.0 mm, for M2.5 screws. The holes are not where they are on the R5S-LTS and R6S (11 mm from the long edges), so it does not fit NanoPiR5S.",
+    "l = x and s = y + 2 of the drawing (top view; its y runs from -2 to 60). s = 0 is the edge with the status LEDs, which faces the back plate, 4 mm from it in upright portrait and from the frame in shelf landscape; nothing plugs in there. USB-A, the two Ethernet ports, HDMI and the USB-C power port are along s = S and stick out up to 3.1 mm past it; that edge never faces the frame.",
+    "l = L is the microSD end: the slot is on top, 18 to 30 mm from s = 0, and the card sticks out 2.5 mm past the end. It faces the frame in upright landscape and shelf portrait, 17 mm away.",
+    "The holes are 2 mm from the short ends, and the plate does not stand out beyond the board. The walls between the holes and the ends of the plate are 0.5 mm, too thin for the chamfer on the build plate: the upright models, which print with the plate on the build plate, have none, and shelf landscape has 0.3 mm instead of 0.5 mm (the \"chamfer 0.5 failed\" and \"chamfer 0.3 failed\" messages). The countersinks of the flat brackets, 5.6 mm across, break through the ends by 0.8 mm.",
+    "An M.2 2280 SSD goes under the board (M.2 Key-M, the NVMe slot, 11 to 33 mm from s = 0). The RTC battery holder and the debug connector are under the board too; the debug connector sticks out 1.7 mm past s = S. How far they reach is not published, so the standoffs are 8 mm tall like those for the other boards with an M.2 slot underneath (ROCK5B, M2, LP3Delta, OPi5Pro). Not checked with an SSD fitted. They are 3.9 mm across, so that they do not stand out beyond the board; the nearest part under the board is 2.73 mm from a hole centre.",
+    "Parts: only the PCB. The product page gives the board as 1.6 mm thick; the heights of its parts are not published. No official 3D model is published. In a copy of this definition, the ports along s = S, the debug connector, the button at the l = 0 end and the microSD card were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [90.0, 62.0],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=L",
+  "holes": [[2.0, 8.15], [2.0, 53.85], [88.0, 8.15], [88.0, 53.85]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 8.0, "d": 3.9, "pilot": 2.2, "screw": "M2.5"},
+  "parts": [
+    {"name": "PCB", "box": [0, 90.0, 0, 62.0, 0, 1.6]}
+  ],
+  "screwless": {"none": "No screwless version: the clips would have to sit along s = S, where the ports run from 6 to 84 mm, or at the l = 0 end beside its button, and the connectors' positions are only on a 2D drawing with no heights. No 3D model is published, so the plug zones the claws and clips must keep out of cannot be checked. The screwed versions are unchanged"}
+}
