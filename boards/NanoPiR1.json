@@ -1,0 +1,22 @@
+{
+  "title": "FriendlyELEC NanoPi R1",
+  "notes": [
+    "60 x 50.5 mm, three 2.5 mm holes (official dimension drawing, DXF, of the NanoPi R1 V1.0 1809; the board on it is marked V1.0 1809): two 9 mm from the s = 0 edge, 8.7 mm from the l = 0 end and 13.8 mm from the l = L end (37.5 mm apart), and one 9 mm from the s = S edge and 26.5 mm from the l = 0 end. The four corners are rounded 2 mm. The two 3.8 mm holes beside the Ethernet ports are for the pegs of one of them.",
+    "l = 0 is the microSD end: the slot is under the board, 0 to 14 mm from that end and 12.4 to 27 mm from the s = 0 edge, and the card sticks out 2.5 mm. The two USB-A ports (28.6 to 43.1 mm from s = 0), the LED (44.1 to 48.7 mm), the 4-pin serial connector (10.7 to 27.2 mm) and the button K1 (under the board, 29.3 to 33.7 mm) are at this end too, and the antenna connector (SMA, 2.1 to 9.5 mm) sticks out 7.8 mm past it. In upright landscape and shelf portrait this end faces the frame, 17 mm away: room for a finger on the card, but not for a USB-A plug or an antenna screwed straight on. The two Ethernet ports (13.0 to 48.3 mm from s = 0), which stick out 0.9 mm, the micro USB power port (2.5 to 11.0 mm) and the 3-pin debug header are at the l = L end, which never faces the frame. Nothing reaches the long edges; s = S faces the back plate.",
+    "The SoC and the two memory chips are under the board, and the hole at l = 26.5 is between the memory chips, 2.18 mm from each. Their heights are not published, so the standoffs are 5 mm tall, as for the Raspberry Pi, and 4 mm across, to clear the memory chips; the nearest parts under the board are 2.19 and 2.21 mm from the centres of the other two holes. M2 with a 1.7 mm pilot, as on VIM1S. The generator takes the three holes as they are: every one gets a standoff, and the plate is the board's outline.",
+    "The opening at the microSD end is the notch for the card (15 mm deep), 1.5 mm clear of the standoff next to it.",
+    "Screwless: one claw, at l = 30.5 on s = S, between the LED and the Ethernet port at that edge, 3 mm or more from the space kept in front of each; the connector of the clock battery is 2.2 mm in from that edge from l = 14.4 to 22.1, 5.4 mm from the claw. Two clips, at l = 16 and 44 on s = 0, between the antenna connector and the micro USB port. With the three pins the board is held at its three holes. The standoffs of the screwless version are 7.5 mm tall, for the clips' length.",
+    "Parts: only the PCB. The thickness of the board and the heights of its parts are not published; the PCB is shown 1.6 mm thick. No official 3D model is published. In a copy of this definition, the antenna connector, the microSD card (from 4 mm under the board), the serial connector, K1, the two USB-A ports, the LED, the micro USB port, the debug header, the two Ethernet ports and the clock battery connector were checked as boxes 30 mm tall: no bracket touches them, and the claw and the clips keep out of the space kept in front of them."
+  ],
+  "size": [60.0, 50.5],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=0",
+  "holes": [[46.197, 9.0], [8.697, 9.0], [26.497, 41.5]],
+  "hole_d": 2.4,
+  "standoffs": {"h": 5.0, "d": 4.0, "pilot": 1.7, "screw": "M2"},
+  "openings": [[-4.0, 15.0, 12.5, 26.5]],
+  "parts": [
+    {"name": "PCB", "box": [0, 60.0, 0, 50.5, 0, 1.6]}
+  ],
+  "screwless": {"hole": 2.5, "claws": [30.5], "clips": [16.0, 44.0]}
+}
