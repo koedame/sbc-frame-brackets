@@ -52,7 +52,7 @@ Last updated: 2026-12-10
   - `fit-test-coupons.zip`: the six coupons with a `README.txt` and `LICENSE.txt`. They are for trying a clearance, not for mounting a board, so they are not in the board zips.
   - `viewer.html` and `SHA256SUMS`.
 - The README links to `https://github.com/koedame/sbc-frame-brackets/releases/latest/download/<board>.zip`, which follows the latest release. Keep board names, zip names and file names stable: renaming a board breaks its link, and people look for a file in the zip by its name.
-- A release holds at most 1000 files. With one zip per board there are 26 (23 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 666 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
+- A release holds at most 1000 files. With one zip per board there are 27 (24 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 690 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
 - `build_all.py` builds only what is asked for (`--board`, `--mount`, `--orient`, `--format`), so a change to one board does not need a full build.
 - `viewer.html` embeds three.js and opens without a network connection.
 - `viewer.html` includes the full three.js MIT license (`vendor/LICENSE-three.txt`) as an HTML comment, so the notice is not lost when `viewer.html` is copied on its own.
@@ -225,6 +225,7 @@ The grip had to stay as it is, every model had to print without supports and cle
 | `K7C` | 5.2 mm / 15.2 MPa | 23.4 mm / 23.0 MPa | 4.5 mm / 11.1 MPa | 18.6 mm / 22.9 MPa | 21.0 mm / 20.0 MPa | 4.2 mm / 13.4 MPa |
 | `K8C` | 5.7 mm / 18.0 MPa | 23.2 mm / 22.3 MPa | 4.4 mm / 11.0 MPa | 18.3 mm / 22.2 MPa | 20.8 mm / 19.4 MPa | 4.4 mm / 13.6 MPa |
 | `K1Mini` | 5.6 mm / 14.7 MPa | 39.4 mm / 26.9 MPa | 5.1 mm / 14.5 MPa | 39.5 mm / 26.8 MPa | 33.8 mm / 24.1 MPa | 4.4 mm / 11.9 MPa |
+| `NanoPiNEO` | 1.0 mm / 7.5 MPa | 2.2 mm / 8.8 MPa | 1.0 mm / 8.0 MPa | 1.0 mm / 8.0 MPa | 2.2 mm / 8.8 MPa | 1.0 mm / 7.7 MPa |
 
   Deflection at the far edge / peak bending stress. The strength to compare with is 51 MPa for upright and shelf and 35 MPa for flat. The DIN rail versions come out about the same (for example 3.5 mm for `PiB` flat portrait and 15.8 mm for `ROCK5B` flat landscape). Upright portrait, the original orientation, is in the table for comparison.
 
@@ -572,6 +573,23 @@ The maintainer asked for a release to come out by itself whenever `main` changes
 - **The tag comes with the release.** The draft is created with `--target <commit>` and the tag is made on that commit when the draft is published, so there is never a tag without a release. A draft of the same version left by a run that stopped part way was built from another commit, so it is deleted before the new one is uploaded.
 - **Pull requests still cannot publish.** Only `check` runs for them, with a read-only token; the jobs that publish run for pushes to `main`, version tags and hand runs on `main`, as before only for people who can push.
 
+### History 30: FriendlyELEC NanoPi NEO (2026-12-17)
+
+The maintainer asked for FriendlyELEC's NanoPi boards, the NanoPi NEO first. `NanoPiNEO` is added for the NanoPi NEO and NEO-LTS, with one change to the generator for its holes, which are closer to the edges than on any other board.
+
+- **Sources.** The NanoPi NEO wiki page links dimension drawings (DXF) of four versions of the board, 1606, V1.1-1608, V1.31-1703 and V1.4-1801, and a drawing of its heatsink (PDF) (section 7). All four give the same outline, 40 x 40 mm, and the same four 3.0 mm holes, 35.4 mm apart and 2.3 mm from the edges. They have the outlines of the parts, but no board thickness and no heights. FriendlyELEC publishes no 3D model. The NEO-LTS in FriendlyELEC's shop is the same board: its product page links the same wiki page and the 1606 drawing.
+- **Under the board.** The SoC and the memory are under the board. The heatsink drawing puts the heatsink under the board on four feet 3.5 mm tall at the corners, so nothing under the board reaches further than 3.5 mm, and the standoffs are 5 mm tall, as on the KICKPI boards. That heatsink is fixed through the four mounting holes, so a NEO with it fitted does not go on these brackets. V1.4 has two more holes for a heatsink; no drawing of a heatsink that uses them is published.
+- **Standoffs 4.6 mm across.** 5 mm would stand out 0.2 mm beyond the board outline, and the plate does not (section 2). 4.6 mm is twice the holes' distance from the edges. The nearest pad under the board is 2.96 mm from a hole centre.
+- **Corners (`corner_r()`).** The far corners of the plate are rounded 3.5 mm (`CORNER_R`). With holes 2.3 mm from both edges, that arc left 0.30 mm of wall between a corner hole and the corner, and neither the 0.5 mm nor the 0.3 mm bed chamfer could be made: the 12 upright models came out with none. `corner_r()` now rounds a corner to the hole's distance from the nearer edge where the 3.5 mm arc would leave the hole less wall than two bed chamfers (`2 * BED_CHAMFER`). The arc then runs round the hole and leaves it the wall the edges do. Worked out for every corner of every board, mount and orientation, only the corners of `NanoPiNEO` change (to 2.3 mm), and the volumes of all the other models are unchanged.
+- **Bed chamfer.** The walls between the holes and the edges of the plate are 0.8 mm, too thin for the 0.5 mm chamfer on both sides of them, so `bed_chamfer()` falls back to 0.3 mm on the upright models (the "chamfer 0.5 failed" message), as on `VIM1S` with 3 mm holes (history 18). 0.2 mm of each such wall is left on the bed. The flat and shelf models print the plate standing and are not affected.
+- **Countersinks.** In the flat orientations the countersinks, 5.6 mm across for M2.5 (history 21), break through both edges of the plate beside each hole by 0.5 mm, since the plate stays within the board outline (section 2). The README says so.
+- **Edges.** The microSD slot is on top of the board at `l` = 0, 0 to 13.9 mm along it, and the card sticks out 2.5 mm; the micro USB power port is at the same end. That end faces the frame with the 17 mm gap in upright landscape and shelf portrait (`microsd_edge`): room for a finger on the card, but not for a straight micro USB plug. Ethernet and USB-A are at the other end and stick out 4.9 and 4.0 mm. The 2 x 12 header runs along `s` = S, which faces the back plate (`frame_edge`), and the 1 x 12 header along `s` = 0. No notch: the slot is on top.
+- **Tall boxes.** As on `OPi5Pro` (history 15), the Ethernet, USB-A and micro USB ports and the microSD card, which stick out past the ends, were added to a copy of the definition as boxes 30 mm tall: none of the 24 models touched them. A box over the same heights from the GPIO edge to 1 mm into the back plate was reported (190.41 mm3 in 20x20 upright portrait), so such boxes are seen by the check. They are not in the definition, because their heights are not published.
+- **No screwless version** (`screwless.none`). The claws would have to stand along the GPIO edge, where the 2 x 12 header runs to 4.7 mm from each corner, and the clips along the opposite edge, where the 1 x 12 header does the same, or at an end, where the microSD card and the micro USB port, or the Ethernet and USB-A ports, leave no 6 mm clear of their plugs.
+- `--check`: no overlap with the frame or the board and no unsupported area in all 24 models, every one held, and the DIN leaf springs bend freely in all 8 DIN models.
+- **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 2.2 mm and 8.8 MPa (upright landscape and shelf portrait). The DIN rail versions are within 0.1 mm of these, except flat, where the board sits further along the rail: 1.3 mm and 8.5 MPa.
+- 690 models and one cradle, 27 release files.
+
 ## 5. Current dimensions (main ones)
 
 See the constants in `sbc_brackets.py` for the details, and each board's definition in `boards/` for its own dimensions.
@@ -588,6 +606,7 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 | DIN: centre key half width / depth | 11.8 mm / 2.0 mm | `DIN_KEY_HALF`, `DIN_KEY_D` |
 | DIN: gap beside the leaf spring, inside / outside | 0.5 mm / 1.5 mm | `DIN_SLIT_IN`, `DIN_SLIT_OUT` |
 | Back plate to the rear edge of the board | 4 mm | `BOARD_Y0` |
+| Radius of the plate's far corners | 3.5 mm, or a hole's distance from the edge where 3.5 mm would leave that hole less than 1 mm of wall (history 30) | `CORNER_R`, `corner_r()` |
 | Back plate to the microSD end of the board, when that end faces the frame (upright landscape and shelf portrait) | 17 mm | `SD_GAP` |
 | Pocket under each opening of a standing board plate (flat and shelf) | 1.0 mm deep | `POCKET` |
 | Cradle: clearance round the board / end stop thickness / end plate thickness / ledge length / thinnest side wall | 0.15 mm / 1.6 mm / 2.0 mm / 5.0 mm / 1.0 mm | `CRADLE_FIT`, `CRADLE_STOP_T`, `CRADLE_PLATE`, `CRADLE_LEDGE`, `CRADLE_WALL_MIN` |
@@ -655,6 +674,7 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 | KICKPI K8C (`K8C`) | `K8C_V1.0(Six Views)` and `K8C_V1.0(Top Views)` (PDF and DXF) from the same folder. 110 x 75 x 1.6 mm, 3.2 mm holes 103 x 68 mm apart, 3.5 mm from the edges; microSD under the board at a short end (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing |
 | KICKPI K1 MINI (`K1Mini`) | `K1_MINI_V2.1(Six Views)` (PDF and DXF) and `K1_MINI_V2.1(Top View)` (DXF) from the same folder. 141 x 79.5 x 1.6 mm, 3.2 mm holes 135 x 72.9 mm apart, 3.0 mm from the ends and 3.3 mm from the long edges; microSD on top of the board at a long edge (history 27) | High for the outline, holes and connectors. No official 3D model: checked against boxes drawn from the Six Views drawing |
 | KICKPI K1, K1B, K2C, K3, K4B, K7, K8, K8D, K9, K10B, K7F, K12C (not added) | PCB layouts (DXF) and dimension drawings (PDF) from the same folder (history 27) | They give no board thickness and no heights of the parts, so the parts under the board cannot be checked against the standoffs (K7F and K12C: no hole diameters either) |
+| FriendlyELEC NanoPi NEO / NEO-LTS (`NanoPiNEO`) | Official dimension drawings (DXF) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO): [1606](https://wiki.friendlyelec.com/wiki/images/9/99/NanoPi-NEO-1606-dimensions%28dxf%29.zip), [V1.1-1608](https://wiki.friendlyelec.com/wiki/images/b/bf/NanoPi-NEO-V1.1-1608-dimensions%28dxf%29.zip), [V1.31-1703](https://wiki.friendlyelec.com/wiki/index.php/File:NanoPi-NEO-V1.31-1703_pcb_DXF.rar) and [V1.4-1801](https://wiki.friendlyelec.com/wiki/index.php/File:Dimensional_NanoPi-NEO-V1.4_1801.rar), and the [heatsink drawing](https://wiki.friendlyelec.com/wiki/images/3/35/NEO_Heat_sink_dimension.pdf) (PDF). The [NEO-LTS product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=132) links the same wiki page. 40 x 40 mm, 3.0 mm holes 35.4 x 35.4 mm apart, 2.3 mm from the edges; microSD on top of the board at a short end (history 30) | High for the outline, holes and connectors. No official 3D model and no heights on the drawings: checked against the outline only, and against the connectors past the edges as tall boxes. The heatsink's 3.5 mm feet bound the parts under the board |
 | Sipeed NanoKVM Full (not added) | The official [3D model of its boards](https://cn.dl.sipeed.com/KVM/nanoKVM/HDK/04_3D_file/3D_RV_Nano_KVM_V1.rar), with no case, from the same [download site](https://dl.sipeed.com/shareURL/KVM/nanoKVM/HDK/04_3D_file) (history 17) | No 3D model or drawing of the case is published |
 | DIN rail TS35 | Vendor specifications (35 wide, 7.5 deep, 1 mm sheet). The 27 mm outer width of the hat's base is from two vendors' drawings (table below), as are the 1.5 mm side walls and 7.3 mm depth of the aluminium rails | High for width, depth, sheet thickness and the 27 mm base width. The tolerance of the base width has not been confirmed |
 
@@ -714,6 +734,7 @@ The material used for the prints and which direction was loose (front-back, up-d
 - [ ] Screwless versions of `M2` and `OPi5Pro`: place the clips between the connectors from the ODROID-M2's official 3D model and the Orange Pi 5 Pro's official drawing, neither of which was at hand (history 28)
 - [ ] Sipeed NanoKVM Full: add it if Sipeed publishes a 3D model or drawing of its case (history 17)
 - [ ] Print the KICKPI brackets (`K2B`, `K5C`, `K7C`, `K8C`, `K1Mini`) and try them with the boards: the parts under the board on the 5 mm standoffs (only the 4 mm limit on the drawings is known, no 3D model), M2.5 screws in the 2.2 mm pilot holes and in the 3 mm holes of the version without standoffs, the K3B on `K2B` and the K11C on `K5C`, and how far the long `K1Mini` plate bends (history 27)
+- [ ] Print `NanoPiNEO` and try it with a NanoPi NEO: the 0.8 mm walls between the holes and the edges of the plate (0.3 mm bed chamfer), M2.5 screws in the 2.2 mm pilot holes of the 4.6 mm standoffs, the countersinks that break through the edges of a flat plate, and the parts under the board on the 5 mm standoffs (no heights and no 3D model; history 30)
 - [ ] The other KICKPI boards (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): add them if KICKPI publishes a Six Views drawing or a 3D model, with the board's thickness and the heights of the parts under it (history 27)
 - [x] LattePanda Mu Mini Carrier (DFR1293): the module and cooler hang about 29 mm under the carrier. Tall standoffs or an opening for the cooler? → not made for now, the maintainer's decision (2026-11-17, history 12)
 - [ ] Print `N2Plus` and `M1` and try them on the heatsinks: the 5 mm tops of the standoffs between the side wall and the fin (0.4 mm to spare), the M3 x 16 screws through the 3.4 mm holes into the 3 mm base, and round spacers no more than 5 mm across with the version without standoffs (history 13)
@@ -744,7 +765,7 @@ The material used for the prints and which direction was loose (front-back, up-d
 6. Once the pull request is merged, the workflow publishes the next version by itself if the change reaches the release files (section 3): it builds every model, packs them with `pack_release.py` and attaches the files. Then check that every file the README links to is in the release. If a release did not come out (a change only to the README's download links, or a run that failed), run the workflow by hand on `main` (`gh workflow run build.yml --ref main`), or re-run the failed job.
 7. Update sections 8 and 9 and the "last updated" date of these notes.
 
-### Reference volumes (as of 2026-12-10, cm3)
+### Reference volumes (as of 2026-12-17, cm3)
 
 Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs` version. The screwless versions (`_screwless`) are in two tables of their own, for the boards that have one. The parts that are not brackets, such as the NanoKVM Lite's cradle, are in the last table by their whole model names.
 
@@ -775,6 +796,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 18.583 | 18.943 | 19.226 | 19.586 | 18.675 | 19.036 |
 | K7C | 20.047 | 20.408 | 20.690 | 21.051 | 20.140 | 20.501 |
 | K8C | 20.173 | 20.534 | 20.816 | 21.177 | 20.266 | 20.627 |
+| NanoPiNEO | 8.222 | 8.519 | 8.504 | 8.801 | 8.039 | 8.337 |
 
 **Upright landscape (`_upright-landscape`)**
 
@@ -803,6 +825,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 17.041 | 17.402 | 17.684 | 18.045 | 17.134 | 17.494 |
 | K7C | 21.230 | 21.591 | 21.873 | 22.234 | 21.323 | 21.683 |
 | K8C | 21.344 | 21.704 | 21.987 | 22.347 | 21.436 | 21.797 |
+| NanoPiNEO | 9.780 | 10.078 | 10.412 | 10.710 | 9.776 | 10.073 |
 
 **Upright portrait, screwless (`_upright-portrait_screwless`)**
 
@@ -879,6 +902,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 20.650 | 20.813 | 20.365 |
 | K7C | 21.531 | 21.694 | 21.246 |
 | K8C | 21.656 | 21.819 | 21.371 |
+| NanoPiNEO | 7.503 | 8.015 | 7.863 |
 
 **Flat landscape (`_flat-landscape`)**
 
@@ -907,6 +931,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 18.312 | 18.475 | 18.027 |
 | K7C | 20.118 | 20.281 | 19.833 |
 | K8C | 20.213 | 20.376 | 19.928 |
+| NanoPiNEO | 7.503 | 8.015 | 7.863 |
 
 **Shelf portrait (`_shelf-portrait`)**
 
@@ -935,6 +960,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 19.266 | 20.386 | 20.058 |
 | K7C | 22.822 | 23.943 | 23.614 |
 | K8C | 22.935 | 24.056 | 23.727 |
+| NanoPiNEO | 9.710 | 10.831 | 10.502 |
 
 **Shelf landscape (`_shelf-landscape`)**
 
@@ -963,6 +989,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K5C | 19.940 | 21.060 | 20.732 |
 | K7C | 21.545 | 22.666 | 22.337 |
 | K8C | 21.629 | 22.750 | 22.421 |
+| NanoPiNEO | 8.154 | 9.274 | 8.945 |
 
 **Other parts**
 
