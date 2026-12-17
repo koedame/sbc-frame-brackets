@@ -59,18 +59,27 @@ def _mesh(solid, algo):
     curved = np.concatenate([np.full(len(m), f.geom_type != GeomType.PLANE, dtype=np.uint64) for f, m in faces])
     keep = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])   # at the pole of a sphere or a cone
     tri, curved = tri[keep], curved[keep]
-    m = mf.Manifold(mf.Mesh64(vert_properties=xyz, tri_verts=tri.astype(np.uint64), face_id=np.arange(len(tri), dtype=np.uint64) * 2 + curved))
-    if m.status() != mf.Error.NoError:
+    m = _closed(mf.Mesh64(vert_properties=xyz, tri_verts=tri.astype(np.uint64), face_id=np.arange(len(tri), dtype=np.uint64) * 2 + curved))
+    if m is None:
         fill = _holes(tri)
         if fill is None:
             return None
         tri, curved = np.concatenate([tri, fill]), np.concatenate([curved, np.ones(len(fill), dtype=np.uint64)])   # counted as curved
-        m = mf.Manifold(mf.Mesh64(vert_properties=xyz, tri_verts=tri.astype(np.uint64), face_id=np.arange(len(tri), dtype=np.uint64) * 2 + curved))
-        if m.status() != mf.Error.NoError:
+        m = _closed(mf.Mesh64(vert_properties=xyz, tri_verts=tri.astype(np.uint64), face_id=np.arange(len(tri), dtype=np.uint64) * 2 + curved))
+        if m is None:
             return None
     allow = (TOL * sum(f.area for f in solid.faces() if f.geom_type != GeomType.PLANE) + 1e-3 + 1e-4 * solid.volume
              + ShapeAnalysis_ShapeTolerance().Tolerance(solid.wrapped, 1) * solid.area)
     return m if abs(m.volume() - solid.volume) <= allow else None
+
+
+def _closed(mesh):
+    """The manifold3d solid of mesh, or None if mesh is not a closed, oriented 2-manifold. manifold3d 4 raises ManifoldError for
+    such a mesh (and any other mesh it cannot build from), where 3.x returned a Manifold whose status() named the error"""
+    try:
+        return mf.Manifold(mesh)
+    except mf.ManifoldError:
+        return None
 
 
 def _triangulate(shape, algo, apart=False):
@@ -247,10 +256,10 @@ def _sheet(p, normal, tri, eps):
     wall = np.concatenate([np.c_[rim[:, 1], rim[:, 0], rim[:, 0] + k], np.c_[rim[:, 1], rim[:, 0] + k, rim[:, 1] + k]])
     t = np.concatenate([tri, tri[:, ::-1] + k, wall])
     run = mf.Manifold.reserve_ids(1)
-    m = mf.Manifold(mf.Mesh64(vert_properties=np.concatenate(sides), tri_verts=t.astype(np.uint64),
-                              run_index=np.array([0, t.size], dtype=np.uint64), run_original_id=np.array([run], dtype=np.uint32),
-                              face_id=np.repeat(np.array([0, 1, 2], dtype=np.uint64), [len(tri), len(tri), len(wall)])))
-    return None if m.status() != mf.Error.NoError else (m, run, area)
+    m = _closed(mf.Mesh64(vert_properties=np.concatenate(sides), tri_verts=t.astype(np.uint64),
+                          run_index=np.array([0, t.size], dtype=np.uint64), run_original_id=np.array([run], dtype=np.uint32),
+                          face_id=np.repeat(np.array([0, 1, 2], dtype=np.uint64), [len(tri), len(tri), len(wall)])))
+    return None if m is None else (m, run, area)
 
 
 def _normals(face, uv):
