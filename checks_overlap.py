@@ -397,7 +397,7 @@ def surface_area(solid, shells, doubts, what):
         index = {int(runs[i]): int(i) for i in np.flatnonzero(batch == b)}
         r = (mf.Manifold.batch_boolean([near[i][1] for i in index.values()], mf.OpType.Add) ^ ms).to_mesh64()
         v, t, fid = np.asarray(r.vert_properties)[:, :3], np.asarray(r.tri_verts), np.asarray(r.face_id)
-        at = np.asarray(r.run_index) // 3
+        at = np.asarray(r.run_index, dtype=np.int64) // 3
         face = np.repeat(np.array([index.get(int(x), -1) for x in np.asarray(r.run_original_id)], dtype=np.int64), np.diff(at))
         w = t[(face >= 0) & (fid == 2)].astype(np.int64)                          # triangles on a wall of a thin solid
         w = np.sort(np.concatenate([w[:, [0, 1]], w[:, [1, 2]], w[:, [2, 0]]]), axis=1)
