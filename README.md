@@ -107,7 +107,7 @@ Drives 7 mm thick or less need not have the holes in their underside, and many h
 - **Sipeed NanoKVM-USB**: a dongle on the cables between two computers.
 - **Other KICKPI boards** (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): KICKPI's drawings of them give no board thickness and no heights of the parts, so the parts under the board cannot be checked against the standoffs (and on the K7F and K12C no hole diameters). K1B, K4B and K10B have the outline and holes of the K2B, K1, K3, K8 and K9 those of the K1 MINI, K2C those of the K5C and K8D those of the Raspberry Pi B, but the brackets have not been checked against their parts. The K7S and K12S are core boards: mount the carrier board instead.
 - **FriendlyELEC NanoPi NEO Core / NEO Core-LTS**: a CPU board whose ports are on its pin headers, made to plug into a carrier board such as FriendlyELEC's Mini Shield. Mount the carrier board instead.
-- **FriendlyELEC NanoPi R2S, NEO3 Plus, Zero2, R3S-LTS, R28S and R4S**: their official drawings give no drill sizes, so how large the mounting holes are cannot be checked.
+- **FriendlyELEC NanoPi R2S, NEO3 Plus, Zero2, R3S-LTS and R28S**: their official drawings give no drill sizes, so how large the mounting holes are cannot be checked.
 - **FriendlyELEC NanoPi R2S Plus**: sold only in its case.
 - **FriendlyELEC NanoPi M4 and NEO4**: no longer sold by FriendlyELEC.
 - **Other FriendlyELEC NanoPi boards**: not added yet.
