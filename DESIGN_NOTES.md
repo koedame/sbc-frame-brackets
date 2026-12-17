@@ -227,6 +227,7 @@ The grip had to stay as it is, every model had to print without supports and cle
 | `K1Mini` | 5.6 mm / 14.7 MPa | 39.4 mm / 26.9 MPa | 5.1 mm / 14.5 MPa | 39.5 mm / 26.8 MPa | 33.8 mm / 24.1 MPa | 4.4 mm / 11.9 MPa |
 | `NanoPiNEO` | 1.0 mm / 7.5 MPa | 2.2 mm / 8.8 MPa | 1.0 mm / 8.0 MPa | 1.0 mm / 8.0 MPa | 2.2 mm / 8.8 MPa | 1.0 mm / 7.7 MPa |
 | `NanoPiM1Plus` | 2.1 mm / 6.7 MPa | 4.9 mm / 10.5 MPa | 2.0 mm / 6.2 MPa | 2.9 mm / 10.6 MPa | 4.7 mm / 10.2 MPa | 2.0 mm / 6.7 MPa |
+| `NanoPiFire` | 0.5 mm / 3.7 MPa | 11.8 mm / 25.4 MPa | 0.6 mm / 3.8 MPa | 7.4 mm / 27.2 MPa | 11.3 mm / 23.9 MPa | 0.5 mm / 3.7 MPa |
 
   Deflection at the far edge / peak bending stress. The strength to compare with is 51 MPa for upright and shelf and 35 MPa for flat. The DIN rail versions come out about the same (for example 3.5 mm for `PiB` flat portrait and 15.8 mm for `ROCK5B` flat landscape). Upright portrait, the original orientation, is in the table for comparison.
 
@@ -608,6 +609,21 @@ The maintainer asked for more of FriendlyELEC's small NanoPi boards with the All
 - **Duo2 and R1: later.** Both are sold as bare boards and have holes: the Duo2 four 2.2 mm holes 2.0 mm from its long edges, which carry its two pin headers, and the R1 three 2.5 mm holes, one of them between its two memory chips under the board.
 - 714 models and one cradle, 28 release files.
 
+### History 32: FriendlyELEC NanoPi Fire3 and NanoPi Fire2A (2026-12-17)
+
+The maintainer asked for the NanoPi Fire3-LTS and the NanoPi Fire2A on the same terms as history 31: each only if it is sold now as a bare board, has mounting holes and has an official drawing. Both are in FriendlyELEC's shop (marked out of stock when checked, but listed, not discontinued), and their product pages link the wiki pages of the Fire3 and the Fire2A, which both link the same official dimension drawing (DXF), of the "NanoPi Fire 3 / 2A 1709" board. So both get one bracket, `NanoPiFire`. Nothing changes in the generator.
+
+- **The drawing.** 75 x 40 mm, the four corners rounded 2.7 to 2.9 mm, four 3.2 mm holes at (3, 3), (3, 37), (61, 3) and (61, 37) mm, 58 x 34 mm apart. Two more 3.0 mm holes beside the SoC, at (24.6, 6.4) and (46.6, 30.4), are not used. No board thickness, no heights of the parts and no 3D model are published.
+- **Its own bracket.** Measured from the GPIO edge and the microSD end, the holes and the microSD notch are where they are on `NanoPiM1Plus`, but the board is 75 x 40 mm, not 64 x 60 mm, so the plates differ.
+  - `l` runs along the 75 mm side; `s` = S is the 40-pin header edge, which faces the back plate (`frame_edge`). `l` = 0 is the microSD end (`microsd_edge`): the slot is under the board, 1.8 to 15.6 mm from the end and 7.5 to 21.9 mm from `s` = 0, and the card sticks out 0.7 mm. The micro USB power port (24.6 to 33.2 mm from `s` = 0) and the camera connector are on top at that end. At the `l` = L end, USB-A, Ethernet and micro HDMI stick out up to 3.3 mm. Along `s` = 0 are a two-pin power header, the power and reset buttons, which stick out 0.6 mm, the LCD connector and two LEDs.
+  - Standoffs 5 mm tall, as on `PiB` and `NanoPiM1Plus`: the SoC, the memory and the Ethernet chip are on top, and under the board are only the microSD slot and the pins of the through-hole connectors, whose heights are not published. 6 mm across, twice the holes' distance from the edges, so that they stay inside the outline; the nearest pad under the board is 3.93 mm from a hole centre. M3 with a 2.6 mm pilot, as on `NanoPiM1Plus`.
+  - The notch for the card, `[-4, 15, 7, 21]`, is 15 mm deep and 14 mm wide, 1 mm clear of the standoff at (3, 3).
+  - Tall boxes: in a copy of the definition, the micro USB port, the camera connector, the microSD card (from 4 mm under the board), the two buttons, the LCD connector, USB-A, Ethernet and micro HDMI were added as boxes 30 mm tall: none of the 24 models touched them. A box from 3 mm inside the GPIO edge to 1 mm into the back plate was reported (283.19 mm3 in 20x20 upright portrait). They are not in the definition, because their heights are not published.
+  - **No screwless version** (`screwless.none`). Along `s` = 0, the power header, the plug zones of the buttons and the LCD connector, whose flat cable comes out across that edge, and the two LEDs leave room for a clip only at the `l` = 0 corner, which would leave the rest of that edge and the `l` = L end, where the cables are plugged in, free to lift. The `l` = L end has USB-A, Ethernet and micro HDMI all along it.
+  - `--check`: no overlap with the frame or the board and no unsupported area in all 24 models, every one held, and the DIN leaf springs bend freely in all 8 DIN models.
+  - **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 11.8 mm (upright landscape) and 27.2 MPa (flat landscape, below the 35 MPa for flat). The DIN rail versions are within 0.1 mm of these, except flat, where the board sits further along the rail: 9.1 mm and 30.0 MPa in flat landscape.
+- 738 models and one cradle, 29 release files.
+
 ## 5. Current dimensions (main ones)
 
 See the constants in `sbc_brackets.py` for the details, and each board's definition in `boards/` for its own dimensions.
@@ -695,6 +711,7 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 | FriendlyELEC NanoPi NEO / NEO-LTS (`NanoPiNEO`) | Official dimension drawings (DXF) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO): [1606](https://wiki.friendlyelec.com/wiki/images/9/99/NanoPi-NEO-1606-dimensions%28dxf%29.zip), [V1.1-1608](https://wiki.friendlyelec.com/wiki/images/b/bf/NanoPi-NEO-V1.1-1608-dimensions%28dxf%29.zip), [V1.31-1703](https://wiki.friendlyelec.com/wiki/index.php/File:NanoPi-NEO-V1.31-1703_pcb_DXF.rar) and [V1.4-1801](https://wiki.friendlyelec.com/wiki/index.php/File:Dimensional_NanoPi-NEO-V1.4_1801.rar), and the [heatsink drawing](https://wiki.friendlyelec.com/wiki/images/3/35/NEO_Heat_sink_dimension.pdf) (PDF). The [NEO-LTS product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=132) links the same wiki page. 40 x 40 mm, 3.0 mm holes 35.4 x 35.4 mm apart, 2.3 mm from the edges; microSD on top of the board at a short end (history 30) | High for the outline, holes and connectors. No official 3D model and no heights on the drawings: checked against the outline only, and against the connectors past the edges as tall boxes. The heatsink's 3.5 mm feet bound the parts under the board |
 | FriendlyELEC NanoPi NEO Air / NEO Air-LTS (`NanoPiNEO`) | Official dimension drawings (DXF) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO_Air): [1608](https://wiki.friendlyelec.com/wiki/images/7/78/NanoPi-NEO-Air-1608-dimensions%28dxf%29.zip) and [V1.1-1708](https://wiki.friendlyelec.com/wiki/images/5/55/Dimensional-NanoPi_NEO_Air-V1.1-1708.rar) (drawn turned round 180 degrees). The [NEO Air-LTS product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=151) links the same wiki page and offers the NEO's heatsink. The NEO's outline, its holes within 0.03 mm (3.2 mm), and the microSD slot on top at the same place (history 31) | High for the outline, holes and connectors. No official 3D model and no heights: checked against the connectors past the edges as tall boxes, in a copy of `NanoPiNEO` |
 | FriendlyELEC NanoPi M1 Plus (`NanoPiM1Plus`) | [Official dimension drawing 1702](https://wiki.friendlyelec.com/wiki/images/a/a9/NanoPi-M1-Plus-1702-Drawing%28dxf%29.zip) (DXF) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M1_Plus); the [product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=176) gives 1702 as the version. 64 x 60 mm, 3.2 mm holes 58 x 34 mm apart, 3 mm from the ends and the GPIO edge; microSD under the board at a short end (history 31) | High for the outline, holes and connectors. No official 3D model and no heights on the drawing: checked against the outline, and against the connectors past the edges and the microSD card as tall boxes. Standoff height by analogy with the Raspberry Pi |
+| FriendlyELEC NanoPi Fire3 / Fire3-LTS / Fire2A (`NanoPiFire`) | [Official dimension drawing 1709](https://wiki.friendlyelec.com/wiki/images/e/ea/NanoPi_Fire_3_2A_1709_Drawing%28dxf%29.zip) (DXF), linked from both the [Fire3 wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Fire3) and the [Fire2A wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Fire2A); the product pages of the [Fire3-LTS](https://www.friendlyelec.com/index.php?route=product/product&product_id=206) and the [Fire2A](https://www.friendlyelec.com/index.php?route=product/product&product_id=205) link those pages. 75 x 40 mm, 3.2 mm holes 58 x 34 mm apart, 3 mm from the microSD end and the long edges; microSD under the board at a short end (history 32) | High for the outline, holes and connectors. No official 3D model and no heights on the drawing: checked against the outline, and against the connectors and buttons past the edges and the microSD card as tall boxes. Standoff height by analogy with the Raspberry Pi |
 | FriendlyELEC NanoPi NEO Core / NEO Core-LTS (not added) | Dimension drawings [1705](https://wiki.friendlyelec.com/wiki/images/d/df/NanoPi_NEO_Core-1_0_1705_Dimensions.rar) and [V1.1](https://wiki.friendlyelec.com/wiki/images/e/ec/NanoPi_NEO_Core-V1.1_pcb-Dim.rar) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO_Core) (history 31) | The NEO's outline and holes, but a CPU board with its ports on pin headers, for a carrier board |
 | Sipeed NanoKVM Full (not added) | The official [3D model of its boards](https://cn.dl.sipeed.com/KVM/nanoKVM/HDK/04_3D_file/3D_RV_Nano_KVM_V1.rar), with no case, from the same [download site](https://dl.sipeed.com/shareURL/KVM/nanoKVM/HDK/04_3D_file) (history 17) | No 3D model or drawing of the case is published |
 | DIN rail TS35 | Vendor specifications (35 wide, 7.5 deep, 1 mm sheet). The 27 mm outer width of the hat's base is from two vendors' drawings (table below), as are the 1.5 mm side walls and 7.3 mm depth of the aluminium rails | High for width, depth, sheet thickness and the 27 mm base width. The tolerance of the base width has not been confirmed |
@@ -757,6 +774,7 @@ The material used for the prints and which direction was loose (front-back, up-d
 - [ ] Print the KICKPI brackets (`K2B`, `K5C`, `K7C`, `K8C`, `K1Mini`) and try them with the boards: the parts under the board on the 5 mm standoffs (only the 4 mm limit on the drawings is known, no 3D model), M2.5 screws in the 2.2 mm pilot holes and in the 3 mm holes of the version without standoffs, the K3B on `K2B` and the K11C on `K5C`, and how far the long `K1Mini` plate bends (history 27)
 - [ ] Print `NanoPiNEO` and try it with a NanoPi NEO: the 0.8 mm walls between the holes and the edges of the plate (0.3 mm bed chamfer), M2.5 screws in the 2.2 mm pilot holes of the 4.6 mm standoffs, the countersinks that break through the edges of a flat plate, and the parts under the board on the 5 mm standoffs (no heights and no 3D model; history 30)
 - [ ] Print `NanoPiM1Plus` and try it with a NanoPi M1 Plus: the notch at the microSD card under the board, M3 screws in the 2.6 mm pilot holes, and the parts under the board on the 5 mm standoffs (no heights and no 3D model; history 31)
+- [ ] Print `NanoPiFire` and try it with a NanoPi Fire3 or Fire2A: the notch at the microSD card under the board, M3 screws in the 2.6 mm pilot holes, and the pins under the board on the 5 mm standoffs (no heights and no 3D model; history 32)
 - [ ] The other KICKPI boards (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): add them if KICKPI publishes a Six Views drawing or a 3D model, with the board's thickness and the heights of the parts under it (history 27)
 - [x] LattePanda Mu Mini Carrier (DFR1293): the module and cooler hang about 29 mm under the carrier. Tall standoffs or an opening for the cooler? → not made for now, the maintainer's decision (2026-11-17, history 12)
 - [ ] Print `N2Plus` and `M1` and try them on the heatsinks: the 5 mm tops of the standoffs between the side wall and the fin (0.4 mm to spare), the M3 x 16 screws through the 3.4 mm holes into the 3 mm base, and round spacers no more than 5 mm across with the version without standoffs (history 13)
@@ -820,6 +838,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K8C | 20.173 | 20.534 | 20.816 | 21.177 | 20.266 | 20.627 |
 | NanoPiNEO | 8.222 | 8.519 | 8.504 | 8.801 | 8.039 | 8.337 |
 | NanoPiM1Plus | 15.351 | 15.837 | 15.994 | 16.480 | 15.444 | 15.930 |
+| NanoPiFire | 13.318 | 13.806 | 13.961 | 14.449 | 13.411 | 13.899 |
 
 **Upright landscape (`_upright-landscape`)**
 
@@ -850,6 +869,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K8C | 21.344 | 21.704 | 21.987 | 22.347 | 21.436 | 21.797 |
 | NanoPiNEO | 9.780 | 10.078 | 10.412 | 10.710 | 9.776 | 10.073 |
 | NanoPiM1Plus | 17.351 | 17.840 | 17.986 | 18.474 | 17.444 | 17.932 |
+| NanoPiFire | 13.164 | 13.650 | 13.795 | 14.281 | 13.159 | 13.645 |
 
 **Upright portrait, screwless (`_upright-portrait_screwless`)**
 
@@ -928,6 +948,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K8C | 21.656 | 21.819 | 21.371 |
 | NanoPiNEO | 7.503 | 8.015 | 7.863 |
 | NanoPiM1Plus | 14.925 | 15.088 | 14.640 |
+| NanoPiFire | 12.931 | 13.094 | 13.467 |
 
 **Flat landscape (`_flat-landscape`)**
 
@@ -958,6 +979,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K8C | 20.213 | 20.376 | 19.928 |
 | NanoPiNEO | 7.503 | 8.015 | 7.863 |
 | NanoPiM1Plus | 14.774 | 14.937 | 14.489 |
+| NanoPiFire | 11.297 | 11.809 | 11.501 |
 
 **Shelf portrait (`_shelf-portrait`)**
 
@@ -988,6 +1010,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K8C | 22.935 | 24.056 | 23.727 |
 | NanoPiNEO | 9.710 | 10.831 | 10.502 |
 | NanoPiM1Plus | 17.350 | 18.471 | 18.142 |
+| NanoPiFire | 13.289 | 14.409 | 14.081 |
 
 **Shelf landscape (`_shelf-landscape`)**
 
@@ -1018,6 +1041,7 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | K8C | 21.629 | 22.750 | 22.421 |
 | NanoPiNEO | 8.154 | 9.274 | 8.945 |
 | NanoPiM1Plus | 15.252 | 16.373 | 16.044 |
+| NanoPiFire | 13.154 | 14.275 | 13.946 |
 
 **Other parts**
 
