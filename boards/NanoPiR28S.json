@@ -1,0 +1,20 @@
+{
+  "title": "FriendlyELEC NanoPi R28S",
+  "notes": [
+    "45 x 45 mm with 2 mm corners, four holes 2 mm from the edges, at (2, 2), (43, 2), (2, 31) and (43, 43) (official 2D drawing, DXF, of the NanoPi R28S). The drawing gives each hole as a 4 mm pad and no drill size; the schematic (R28S 2605) lists the four as \"2.5MM_HOLE\" connected to ground, so they are 2.5 mm, too small for M2.5 screws (ISO 273 gives 2.7 mm as the fine clearance hole), and take M2 screws; the version without standoffs has 2.4 mm holes, as on NanoPiR5C.",
+    "l = x + 48 and s = y + 31 of the drawing (top view). The two Ethernet ports (12.0 to 40.8 mm from l = 0) and the debug USB-C port (1.0 to 10.0 mm) are along s = S and stick out 2.0 and 1.6 mm past it; that edge never faces the frame. s = 0, which faces the back plate (frame_edge), has only the three LEDs (26.2 to 39.3 mm from l = 0). The l = L end is the microSD end (microsd_edge): the slot is on top, 15.8 to 30.5 mm from s = 0, reaching the end, and the USB-C power port is at this end too, 4.4 to 13.4 mm from s = 0, sticking out 0.7 mm. In upright landscape and shelf portrait this end faces the frame, 17 mm away: room for a finger on the card, but not for a straight USB-C plug (use a right-angle plug). The MASK and USER buttons are at the l = 0 end, 6.3 to 20.9 mm from s = 0, which never faces the frame. The board is not turned the other way round because every setup needs a network.",
+    "The l = 0 end has a recess 0.5 mm deep at the buttons, 3.5 to 23.7 mm from s = 0, and next to it a notch 5.1 mm wide and 4.1 mm deep with a round end, 23.7 to 28.8 mm from s = 0. The plate does not follow them.",
+    "The eMMC module plugs in under the board (its connectors 16.6 to 30.1 mm from l = 0 and 7.7 to 26.2 mm from s = 0), next to the Wi-Fi module and its antenna connector. How far they reach is not published, so the standoffs are 8 mm tall, as on NanoPiR5C and the other boards with a card or module under them. 3.8 mm across, so that they stay inside the outline (the holes are 2 mm from the edges); the nearest pad under the board (the USB-C power port's) is 2.06 mm from a hole centre. Not checked with the eMMC module fitted.",
+    "Parts: only the PCB. The product page gives the board as 1.2 mm thick; the heights of its parts are not published. No official 3D model is published. In a copy of this definition, the Ethernet, debug USB-C and USB-C power ports, the microSD slot, the MASK and USER buttons and the three LEDs were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [45.0, 45.0],
+  "frame_edge": "s=0",
+  "microsd_edge": "l=L",
+  "holes": [[2.0, 2.0], [43.0, 2.0], [2.0, 31.0], [43.0, 43.0]],
+  "hole_d": 2.4,
+  "standoffs": {"h": 8.0, "d": 3.8, "pilot": 1.7, "screw": "M2"},
+  "parts": [
+    {"name": "PCB", "box": [0, 45.0, 0, 45.0, 0, 1.2]}
+  ],
+  "screwless": {"none": "No screwless version: the clips would have to sit along s = S, where the debug USB-C port and the two Ethernet ports take 1.0 to 40.8 mm from l = 0, or at the l = 0 end beyond the MASK and USER buttons and the notch (past 28.8 mm from s = 0), and the claws along s = 0 short of the LEDs (before 23 mm from l = 0). Claws and clips would all stand round one corner and would not hold the l = L half of the board. The screwed versions are unchanged"}
+}

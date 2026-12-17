@@ -1,0 +1,20 @@
+{
+  "title": "FriendlyELEC NanoPi NEO3 Plus",
+  "notes": [
+    "48 x 48 mm with 3 mm corners, four holes 42 mm apart, 3 mm from the edges (official 2D drawing, DXF, of the NanoPi NEO3 Plus 2601). The drawing gives each hole as a 6 mm pad and no drill size; the schematic (NEO3 Plus 2601) lists the four as \"3MM HOLE\" connected to ground, so they are 3.0 mm, for M2.5 screws, as on the other boards with 3 mm holes.",
+    "l = x and s = y of the drawing (top view). l = 0 is the microSD end: the slot is on top, 26.2 to 40.9 mm from s = 0, reaching the end, and the SYS and LED1 LEDs are at this end too. In upright landscape and shelf portrait this end faces the frame, 17 mm away: room for a finger on the card. Ethernet (26.0 to 41.9 mm from s = 0), USB 3.0 (17.2 to 23.7 mm) and the USB-C power port (6.1 to 15.0 mm) are at the l = L end and stick out 3.8, 3.7 and 3.1 mm past it; that end never faces the frame. The 2 x 13 GPIO header runs along s = S, which faces the back plate (frame_edge), 0.5 mm from the edge and 6.6 to 39.6 mm from l = 0, as on NanoPiNEO. The USER and MASK buttons are at s = 0, 16.8 to 31.3 mm from l = 0, which never faces the frame.",
+    "The outline has a tab 1.6 mm past l = L at the USB-C port, a notch 2 mm deep in l = L (23.3 to 25.8 mm from s = 0), a recess 0.7 mm deep along s = 0 at the buttons (13.9 to 34.1 mm from l = 0) and notches 1.5 mm square in l = 0 (7.2 to 8.7 mm from s = 0), s = 0 and s = S (40.0 to 41.5 mm from l = 0). The plate does not follow them.",
+    "The SoC and the memory are under the board, with small surface-mount parts and no M.2 slot; the eMMC module plugs in on top. So the standoffs are 5 mm tall, as on NanoPiNEO. 5 mm across: the nearest pad under the board (the USB-C port's) is 2.76 mm from a hole centre. FriendlyELEC sells a heatsink as large as the board that goes under it, over the SoC (product photos; no drawing is published), so a NEO3 Plus with it fitted does not go on these brackets.",
+    "Parts: only the PCB. The product page gives the board as 1.2 mm thick; the heights of its parts are not published. No official 3D model is published. In a copy of this definition, the Ethernet, USB 3.0 and USB-C ports, the USER and MASK buttons, the two LEDs, the microSD slot and the GPIO header were checked as boxes 30 mm tall: no bracket touches them."
+  ],
+  "size": [48.0, 48.0],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=0",
+  "holes": [[3.0, 3.0], [3.0, 45.0], [45.0, 3.0], [45.0, 45.0]],
+  "hole_d": 3.0,
+  "standoffs": {"h": 5.0, "d": 5.0, "pilot": 2.2, "screw": "M2.5"},
+  "parts": [
+    {"name": "PCB", "box": [0, 48.0, 0, 48.0, 0, 1.2]}
+  ],
+  "screwless": {"none": "No screwless version: the clips would have to sit along s = 0, where the USER and MASK buttons (16.8 to 31.3 mm from l = 0) and a notch (40.0 to 41.5 mm) leave room for one clip only, near the l = 0 corner, or at the l = L end among the Ethernet, USB 3.0 and USB-C ports. The ports' positions are only on a 2D drawing with no heights and no 3D model is published, so the plug zones the clips must keep out of cannot be checked either. The screwed versions are unchanged"}
+}
