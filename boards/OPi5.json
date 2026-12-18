@@ -6,7 +6,8 @@
     "Under the board is the M.2 Key M slot. In the official 3D model it holds a 2230 card, which reaches 4.9 mm below the board; the other parts under the board reach 2.8 mm at most (the screw holding the card). The 8 mm standoffs leave 3.1 mm under the card.",
     "Standoffs 6 mm across: the nearest parts under the board are 4.6 mm from a hole centre. The 2.9 mm holes are for M2.5 screws.",
     "Two rows of three windows, 4 mm clear of the standoffs, with a 6 mm rib between the rows. No notch: the microSD slot is on top of the board.",
-    "Parts: boxes round the parts in the official 3D model, rounded to 0.01 mm: the PCB, the connectors and the button that stick out past the edges, the microSD card and, under the board, the M.2 slot with its card. The slot also has a standoff hole for a 2242 card, and its box reaches as far as such a card would.",
+    "Parts: boxes round the parts in the official 3D model, rounded to 0.01 mm: the PCB, the connectors and the button that stick out past the edges, the microSD card, the two camera and display connectors along the s = 0 edge past the second USB-C port and, under the board, the M.2 slot with its card. The slot also has a standoff hole for a 2242 card, and its box reaches as far as such a card would. These two are boxes inside the PCB of the official 3D model, on top of the board with another box under each, and are named after the board's printing on the interface diagram on the product page: LCD2, a flat-cable connector 0.16 mm from the edge that opens towards it, so the display's cable comes out across it, and CAM3, a board-to-board connector 1.73 mm from the edge that the camera's cable plugs into from above.",
+    "Screwless: one clip, at l = 97 on the s = 0 edge. Along that edge the ports, LCD2 and CAM3 run from l = 7 to 92.81, and the clips keep 3 mm clear of the space in front of the ports and of LCD2, whose cable comes out across the edge; the clip at l = 97 starts 1.19 mm past CAM3. With the two claws and the pins in all four holes, it holds the board at three points.",
     "The official 3D model has cables plugged into both USB-C ports, the audio jack and the upper USB-A port. They were left in the check and do not touch the bracket in any orientation."
   ],
   "size": [100.0, 61.8],
@@ -27,10 +28,12 @@
     {"name": "USB 2.0", "box": [87.74, 101.6, 8.58, 14.29, -2.03, 15.0]},
     {"name": "microSD card", "box": [-2.29, 15.01, 38.83, 54.93, 0.6, 3.35]},
     {"name": "Power button", "box": [-1.1, 4.0, 13.1, 17.7, 1.2, 5.8]},
+    {"name": "LCD2 connector, and the box under it", "box": [61.42, 82.48, 0.16, 5.16, -2.0, 3.2]},
+    {"name": "CAM3 connector, and the box under it", "box": [83.81, 92.81, 1.73, 4.69, -0.6, 1.8]},
     {"name": "M.2 Key M slot and card (under)", "box": [59.45, 81.52, 13.43, 59.47, -4.9, 0.65]}
   ],
   "official_models": {
     "OPi5_pcb_asm-0809.stp": {"tilt": 180, "rotate": 180, "centre": [0.0, 0.0], "underside": -1.2}
   },
-  "screwless": {"hole": 2.9, "claws": [3.0, 97.0], "clips": [68.0, 94.0]}
+  "screwless": {"hole": 2.9, "claws": [3.0, 97.0], "clips": [97.0]}
 }
