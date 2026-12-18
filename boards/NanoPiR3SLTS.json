@@ -1,0 +1,20 @@
+{
+  "title": "FriendlyELEC NanoPi R3S-LTS",
+  "notes": [
+    "58 x 58 mm with 2 mm corners, three holes 2 mm from the edges: at (2, 19.5) by the l = 0 end, (21, 56) by s = S and (47.5, 2) by s = 0 (official 2D drawing, DXF, of the NanoPi R3S-LTS). The drawing gives each hole as a 4 mm pad and no drill size; the schematic (R3S-LTS 2411) lists the three as \"2MM_HOLE\" connected to ground, so they are 2.0 mm, for M2 screws, and the version without standoffs has 2.4 mm holes, as on NanoPiR5C. The earlier R3S (its 2D drawing, DXF, is on the same wiki page) is 57 x 57 mm with its holes elsewhere, so it does not fit this bracket.",
+    "l = x and s = y of the drawing (top view). The USB-C power port (1.7 to 10.7 mm from s = 0), the WAN and LAN Ethernet ports (13.2 to 29.1 mm and 31.2 to 47.1 mm) and HDMI (49.1 to 56.8 mm) are at the l = L end and stick out 1.9 mm past it; that end never faces the frame. l = 0 is the microSD end (microsd_edge): the slot is on top, 1.8 to 16.5 mm from s = 0, and the card sticks out 2.4 mm. The USB 3.0 port (42.8 to 56.0 mm from s = 0), the SYS, LAN and WAN LEDs and the RTC battery connector are at this end too. In upright landscape and shelf portrait it faces the frame, 17 mm away: room for the card and a finger, but not for a USB-A plug. The POWER, USER and MASK buttons are along s = 0, 16.8 to 41.2 mm from l = 0, which never faces the frame. s = S faces the back plate (frame_edge), 4 mm from it in upright portrait and from the frame in shelf landscape: nothing plugs in along it, but the MIPI-DSI connector is under the board by it (1.9 to 17.6 mm from l = 0), so a display's flat cable comes out towards the frame, 4 mm away.",
+    "The outline has a notch 7.6 mm wide and 3.8 mm deep with a round end in the middle of s = S (25.2 to 32.8 mm from l = 0), a recess 0.6 mm deep along s = 0 at the buttons (14.6 to 43.4 mm) and a tab 0.3 mm past l = L at the USB-C port. The plate does not follow them.",
+    "The SoC and the memory are on top. Under the board are the eMMC chip, the MIPI-DSI connector and small surface-mount parts, and no M.2 slot or module, so the standoffs are 5 mm tall, as on NanoPiR4S. 4 mm across, so that they stay inside the outline (the holes are 2 mm from the edges); the nearest part under the board is 2.30 mm from a hole centre.",
+    "Parts: only the PCB. The product page gives the board as 1.2 mm thick (and as 57 x 57 mm, the earlier R3S's size); the heights of its parts are not published. No official 3D model is published. In a copy of this definition, the USB-C, Ethernet, HDMI and USB 3.0 ports, the three buttons, the LEDs, the RTC battery connector and the microSD card were checked as boxes 30 mm tall, with the MIPI-DSI connector under the board from 4 mm below it: no bracket touches them."
+  ],
+  "size": [58.0, 58.0],
+  "frame_edge": "s=S",
+  "microsd_edge": "l=0",
+  "holes": [[2.0, 19.5], [21.0, 56.0], [47.5, 2.0]],
+  "hole_d": 2.4,
+  "standoffs": {"h": 5.0, "d": 4.0, "pilot": 1.7, "screw": "M2"},
+  "parts": [
+    {"name": "PCB", "box": [0, 58.0, 0, 58.0, 0, 1.2]}
+  ],
+  "screwless": {"none": "No screwless version: the clips would have to sit along s = 0, where the POWER, USER and MASK buttons take 16.8 to 41.2 mm from l = 0 and the microSD card's plug zone reaches past the l = 0 corner, or at the l = L end among the ports, and the claws along s = S, clear of the MIPI-DSI connector's flat cable (to 17.6 mm), the hole at 21 mm and the notch (25.2 to 32.8 mm). Claws and clips would all stand in the l = L half of the board and would not hold the other half. The screwed versions are unchanged"}
+}

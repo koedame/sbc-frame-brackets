@@ -234,6 +234,9 @@ The grip had to stay as it is, every model had to print without supports and cle
 | `NanoPiM5` | 1.5 mm / 4.8 MPa | 9.8 mm / 11.1 MPa | 1.6 mm / 4.6 MPa | 6.9 mm / 10.9 MPa | 9.8 mm / 11.1 MPa | 1.5 mm / 4.8 MPa |
 | `NanoPiR5S` | 1.5 mm / 4.8 MPa | 9.8 mm / 11.1 MPa | 1.6 mm / 4.9 MPa | 6.9 mm / 10.9 MPa | 9.8 mm / 11.1 MPa | 1.5 mm / 4.8 MPa |
 | `NanoPiR5C` | 2.0 mm / 6.7 MPa | 1.9 mm / 6.8 MPa | 2.0 mm / 6.6 MPa | 2.0 mm / 6.9 MPa | 2.1 mm / 10.3 MPa | 2.0 mm / 6.7 MPa |
+| `NanoPiNEO3Plus` | 1.4 mm / 7.3 MPa | 2.7 mm / 8.5 MPa | 1.4 mm / 7.7 MPa | 1.4 mm / 7.7 MPa | 2.7 mm / 8.5 MPa | 1.4 mm / 7.3 MPa |
+| `NanoPiR28S` | 1.2 mm / 7.2 MPa | 2.5 mm / 8.6 MPa | 1.2 mm / 6.9 MPa | 1.2 mm / 7.5 MPa | 2.5 mm / 8.6 MPa | 1.2 mm / 7.3 MPa |
+| `NanoPiR3SLTS` | 1.9 mm / 6.8 MPa | 3.5 mm / 8.2 MPa | 2.0 mm / 6.9 MPa | 2.0 mm / 6.9 MPa | 3.5 mm / 8.2 MPa | 1.9 mm / 6.8 MPa |
 
   Deflection at the far edge / peak bending stress. The strength to compare with is 51 MPa for upright and shelf and 35 MPa for flat. The DIN rail versions come out about the same (for example 3.5 mm for `PiB` flat portrait and 15.8 mm for `ROCK5B` flat landscape). Upright portrait, the original orientation, is in the table for comparison.
 
@@ -737,6 +740,31 @@ With their official 3D models (`--board-step`), `--check` failed for the screwle
 - The other boards with an official 3D model at hand were checked the same way, every model of every mount: none fails.
 - 894 models and one cradle, 35 release files.
 
+### History 39: FriendlyELEC NanoPi NEO3 Plus, R28S and R3S-LTS (2026-12-18)
+
+The NanoPi NEO3 Plus and R28S, left for later in history 37, are added as `NanoPiNEO3Plus` and `NanoPiR28S`, and the R3S-LTS, whose schematic history 37 had not looked at, as `NanoPiR3SLTS`. All three are in FriendlyELEC's shop with a bare-board option. Nothing changes in the generator.
+
+- **Hole sizes from the schematics**, as in history 37. The NEO3 Plus 2601 schematic (sheet 16) lists four "3MM HOLE", the R28S 2605 schematic (sheet 16, "Mounting Holes") four "2.5MM_HOLE" and the R3S-LTS 2411 schematic (sheet 20, "Screw Holes") three "2MM_HOLE", all connected to ground. Each drawing has a pad at each of these holes (6.0 mm across on the NEO3 Plus, 4.0 mm on the R28S and the R3S-LTS) and no drill data. So the NEO3 Plus's holes are 3.0 mm, for M2.5 screws. The R28S's are 2.5 mm, too small for M2.5 (ISO 273 gives 2.7 mm as the fine clearance hole), so they take M2 screws. The R3S-LTS's are 2.0 mm, for M2 screws. The versions without standoffs of `NanoPiR28S` and `NanoPiR3SLTS` have 2.4 mm holes, as on `NanoPiR5C`.
+- **The R3S is not the R3S-LTS.** The same wiki page links a drawing of each. The earlier R3S's is 57 x 57 mm with its holes elsewhere, so it does not fit `NanoPiR3SLTS`, and it is not added (README, "Not covered"). The R3S-LTS product page gives the board as 57 x 57 mm, the earlier R3S's size; the R3S-LTS drawing gives 58 x 58 mm, which the bracket follows.
+- **NEO3 Plus → `NanoPiNEO3Plus`.** 48 x 48 mm with 3 mm corners, four holes 42 mm apart, 3 mm from the edges. `l` = x and `s` = y of the drawing.
+  - `l` = 0 is the microSD end (`microsd_edge`): the slot is on top, 26.2 to 40.9 mm from `s` = 0, with two LEDs, and that end faces the frame, 17 mm away, in upright landscape and shelf portrait. Ethernet, USB 3.0 and the USB-C power port are at the `l` = L end and stick out up to 3.8 mm. The 2 x 13 GPIO header runs along `s` = S, 0.5 mm from it, as on `NanoPiNEO`, and that edge faces the back plate (`frame_edge`); the USER and MASK buttons are at `s` = 0.
+  - The plate does not follow the outline's tab (1.6 mm past `l` = L at the USB-C port), notch (2 mm deep in `l` = L), recess (0.7 mm deep at the buttons) and three small notches (1.5 mm square).
+  - The SoC and the memory are under the board, with small surface-mount parts and no M.2 slot, and the eMMC module plugs in on top, so the standoffs are 5 mm tall, as on `NanoPiNEO`. 5 mm across; the nearest pad under the board is 2.76 mm from a hole centre. FriendlyELEC sells a heatsink as large as the board that goes under it (product photos, no drawing), so a NEO3 Plus with it fitted does not go on these brackets.
+- **R28S → `NanoPiR28S`.** 45 x 45 mm with 2 mm corners, four holes 2 mm from the edges, not on a rectangle: (2, 2), (43, 2), (2, 31) and (43, 43). `l` = x + 48 and `s` = y + 31 of the drawing.
+  - The two Ethernet ports and the debug USB-C port are along `s` = S and stick out up to 2.0 mm. `s` = 0, with only three LEDs, faces the back plate. `l` = L is the microSD end: the slot is on top, 15.8 to 30.5 mm from `s` = 0, and the USB-C power port is at that end too, sticking out 0.7 mm. In upright landscape and shelf portrait the 17 mm gap leaves room for a finger on the card but not for a straight USB-C plug; a right-angle plug fits. Turned the other way round, the Ethernet edge would face the frame, and every setup needs a network.
+  - The plate does not follow the recess (0.5 mm deep) and the round-ended notch (5.1 mm wide, 4.1 mm deep) in the `l` = 0 end.
+  - The eMMC module plugs in under the board, next to the Wi-Fi module and its antenna connector, and how far they reach is not published, so the standoffs are 8 mm tall, as on `NanoPiR5C`. 3.8 mm across, so that they stay inside the outline; the nearest pad under the board is 2.06 mm from a hole centre. Not checked with the eMMC module fitted.
+- **R3S-LTS → `NanoPiR3SLTS`.** 58 x 58 mm with 2 mm corners, three holes 2 mm from the edges: (2, 19.5), (21, 56) and (47.5, 2). `l` = x and `s` = y of the drawing.
+  - The USB-C power port, the WAN and LAN Ethernet ports and HDMI are at the `l` = L end and stick out 1.9 mm. `l` = 0 is the microSD end: the slot is on top, 1.8 to 16.5 mm from `s` = 0, and the card sticks out 2.4 mm; the USB 3.0 port, three LEDs and the RTC battery connector are at that end too. The 17 mm gap leaves room for the card and a finger, not for a USB-A plug. The POWER, USER and MASK buttons are along `s` = 0. `s` = S faces the back plate: nothing plugs in along it, but the MIPI-DSI connector is under the board by it (1.9 to 17.6 mm from `l` = 0), so a display's flat cable comes out towards the frame, 4 mm away.
+  - The plate does not follow the round-ended notch (7.6 mm wide, 3.8 mm deep) in the middle of `s` = S, the recess (0.6 mm deep) at the buttons and the tab (0.3 mm past `l` = L) at the USB-C port.
+  - The SoC and the memory are on top; under the board are the eMMC chip, the MIPI-DSI connector and small surface-mount parts, and no M.2 slot or module, so the standoffs are 5 mm tall, as on `NanoPiR4S`. 4 mm across, so that they stay inside the outline; the nearest part under the board is 2.30 mm from a hole centre.
+- **Bed chamfer and countersinks.** On `NanoPiR28S` and `NanoPiR3SLTS` the walls between the holes and the edges of the plate are 0.8 mm, and the 12 upright models of each get a 0.3 mm chamfer on the build plate, as on `NanoPiR5C`. In the flat orientations their countersinks (4.5 mm across for M2) break through the edges of the plate by 0.25 mm. `NanoPiNEO3Plus`, with its holes 3 mm from the edges, has none of this.
+- **Tall boxes.** As in history 37, no heights of the parts and no 3D model are published (the product pages give the boards as 1.2 mm thick), so the definitions hold only the PCB. In copies of the definitions, the ports, buttons, LEDs and microSD slots or cards at the edges were added as boxes 30 mm tall, with the NEO3 Plus's GPIO header (plug false), the R3S-LTS's RTC battery connector and its MIPI-DSI connector under the board from 4 mm below it: none of the 72 models touched them. A box from 3 mm inside the edge that faces the back plate to 5 mm past it (1 mm into the back plate in upright portrait) was reported, 68.00 mm3 on `NanoPiNEO3Plus` and `NanoPiR3SLTS` and 38.00 mm3 on `NanoPiR28S` in both 20x20 upright portrait models, so such boxes are seen by the check.
+- **No screwless versions** (`screwless.none`). On the NEO3 Plus the clips would have to sit along `s` = 0, where the buttons and a notch leave room for one clip only, or among the ports at `l` = L. On the R28S the claws and clips would all stand round one corner, and on the R3S-LTS all in the half of the board with the ports, and would not hold the rest of the board. The ports' positions are only on 2D drawings with no heights, so the plug zones could not be checked either.
+- `--check`: no overlap with the frame or the board and no unsupported area in all 72 models, every one held, and the DIN leaf springs bend freely in all 24 DIN models.
+- **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 2.7 mm and 8.5 MPa on `NanoPiNEO3Plus`, 2.5 mm and 8.6 MPa on `NanoPiR28S` and 3.5 mm and 8.2 MPa on `NanoPiR3SLTS` (upright landscape and shelf portrait). The DIN rail versions are within 0.1 mm of these, except flat, where the board sits further along the rail: 1.7 mm and 8.0 MPa on `NanoPiNEO3Plus`, 1.5 mm and 8.2 MPa on `NanoPiR28S`, and 2.4 mm and 7.8 MPa on `NanoPiR3SLTS` (flat portrait).
+- 966 models and one cradle, 38 release files.
+
 ## 5. Current dimensions (main ones)
 
 See the constants in `sbc_brackets.py` for the details, and each board's definition in `boards/` for its own dimensions.
@@ -832,7 +860,10 @@ See the constants in `sbc_brackets.py` for the details, and each board's definit
 | FriendlyELEC NanoPi R5C (`NanoPiR5C`) | Official [2D drawing 2209](https://wiki.friendlyelec.com/wiki/images/b/b5/NanoPi_R5C_2209_DXF.zip) (DXF) and [schematic 2209](https://wiki.friendlyelec.com/wiki/images/4/45/NanoPi_R5C_2209_SCH.PDF) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R5C); the [product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=290) gives the board as 1.6 mm thick. 58 x 58 mm, three 2.0 mm holes ("2MM_HOLE"), 2 to 2.5 mm from the edges, and a notch in one end; microSD on top of the board at a short end (history 37) | High for the outline, holes and connectors. No official 3D model and no heights: checked against the outline, and against the connectors at the edges as tall boxes. Standoff height by analogy with the other boards with an M.2 slot underneath |
 | FriendlyELEC NanoPi NEO Core / NEO Core-LTS (not added) | Dimension drawings [1705](https://wiki.friendlyelec.com/wiki/images/d/df/NanoPi_NEO_Core-1_0_1705_Dimensions.rar) and [V1.1](https://wiki.friendlyelec.com/wiki/images/e/ec/NanoPi_NEO_Core-V1.1_pcb-Dim.rar) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO_Core) (history 31) | The NEO's outline and holes, but a CPU board with its ports on pin headers, for a carrier board |
 | FriendlyELEC NanoPi M4V2 / M4B (`PiB`) | Official dimension drawings (DXF) from the wiki pages of the [M4V2](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M4V2) and the [M4B](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M4B): [M4V2 1908](https://wiki.friendlyelec.com/wiki/images/2/21/NanoPi_M4V2_1908%28DXF%29.zip) and [M4B 1909](https://wiki.friendlyelec.com/wiki/images/0/0b/NanoPi_M4B_1909_dxf.zip). 85 x 56 mm, 3.0 mm holes 58 x 49 mm 3.5 mm from the edges; microSD under the board at the middle of a short edge, as on the Raspberry Pi (history 34) | High for the outline and holes. No official 3D model and no heights: checked against the outline and, as boxes 30 mm tall, the ports, the buttons and the microSD card at the edges |
-| FriendlyELEC NanoPi R2S, NEO3 Plus, Zero2, R3S-LTS, R28S (not added) | Dimension drawings (DXF) from the wiki pages of the [R2S](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R2S), the [NEO3 Plus](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO3_Plus), the [Zero2](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2), the [R3S](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R3S) and the [R28S](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R28S): [R2S V1.0-1912](https://wiki.friendlyelec.com/wiki/index.php/File:Dimension_NanoPi_R2S_V1.0-1912_PCB.rar), [NEO3 Plus 2601](https://wiki.friendlyelec.com/wiki/images/d/d4/NanoPi_NEO3_Plus_2601_DXF.zip), [Zero2 2407](https://wiki.friendlyelec.com/wiki/images/7/75/NanoPi_Zero2_2407_DXF.zip), [R3S LTS](https://wiki.friendlyelec.com/wiki/images/7/71/NanoPi_R3S_LTS_DXF.zip) and [R28S](https://wiki.friendlyelec.com/wiki/images/9/90/NanoPi_R28S_2D_CAD_DXF.zip) (history 32) | No drill data and no hole sizes on the drawings. The NEO3 Plus and R28S schematics give them ("3MM HOLE", "2.5MM_HOLE"; history 37); the R2S and Zero2 schematics do not, and the R3S-LTS schematic was not looked at |
+| FriendlyELEC NanoPi NEO3 Plus (`NanoPiNEO3Plus`) | Official [2D drawing 2601](https://wiki.friendlyelec.com/wiki/images/d/d4/NanoPi_NEO3_Plus_2601_DXF.zip) (DXF) and [schematic 2601](https://wiki.friendlyelec.com/wiki/images/a/ae/NanoPi_NEO3_Plus_2601_SCH.pdf) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO3_Plus); the [product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=316) gives the board as 1.2 mm thick. 48 x 48 mm, 3.0 mm holes ("3MM HOLE") 42 mm apart, 3 mm from the edges; microSD on top of the board at one end (history 39) | High for the outline, holes and connectors. No official 3D model and no heights: checked against the outline, and against the connectors, buttons and GPIO header at the edges as tall boxes. Standoff height by analogy with `NanoPiNEO` |
+| FriendlyELEC NanoPi R28S (`NanoPiR28S`) | Official [2D drawing](https://wiki.friendlyelec.com/wiki/images/9/90/NanoPi_R28S_2D_CAD_DXF.zip) (DXF) and [schematic 2605](https://wiki.friendlyelec.com/wiki/images/7/7c/NanoPi_R28S_2605_SCH.pdf) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R28S); the [product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=320) gives the board as 1.2 mm thick. 45 x 45 mm, four 2.5 mm holes ("2.5MM_HOLE") 2 mm from the edges, not on a rectangle; microSD on top of the board at one end (history 39) | High for the outline, holes and connectors. No official 3D model and no heights: checked against the outline, and against the connectors, buttons and LEDs at the edges as tall boxes. Standoff height by analogy with the other boards with a card or module underneath; not checked with the eMMC module fitted |
+| FriendlyELEC NanoPi R3S-LTS (`NanoPiR3SLTS`) | Official [2D drawing](https://wiki.friendlyelec.com/wiki/images/7/71/NanoPi_R3S_LTS_DXF.zip) (DXF) and [schematic 2411](https://wiki.friendlyelec.com/wiki/images/f/fd/NanoPi_R3S_LTS_2411_SCH.pdf) from the [R3S wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R3S); the [product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=311) gives the board as 1.2 mm thick (and as 57 x 57 mm, the earlier R3S's size). 58 x 58 mm, three 2.0 mm holes ("2MM_HOLE") 2 mm from the edges; microSD on top of the board at one end. The [earlier R3S's drawing](https://wiki.friendlyelec.com/wiki/images/a/a3/NanoPi_R3S_2D_CAD_DXF.zip), on the same page, is 57 x 57 mm with its holes elsewhere (history 39) | High for the outline, holes and connectors. No official 3D model and no heights: checked against the outline, and against the connectors, buttons and cards at the edges and the MIPI-DSI connector under the board as tall boxes. Standoff height by analogy with `NanoPiR4S` |
+| FriendlyELEC NanoPi R2S, Zero2 (not added) | Dimension drawings (DXF) from the wiki pages of the [R2S](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R2S) and the [Zero2](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_Zero2): [R2S V1.0-1912](https://wiki.friendlyelec.com/wiki/index.php/File:Dimension_NanoPi_R2S_V1.0-1912_PCB.rar) and [Zero2 2407](https://wiki.friendlyelec.com/wiki/images/7/75/NanoPi_Zero2_2407_DXF.zip) (history 32) | No drill data and no hole sizes on the drawings, and the R2S and Zero2 schematics do not give them either (history 37) |
 | FriendlyELEC NanoPi R2S Plus (not added) | The [product page](https://www.friendlyelec.com/index.php?route=product/product&product_id=296) (history 32) | Sold only in its case |
 | FriendlyELEC NanoPi M4, NEO4 (not added) | Dimension drawings (DXF) from the wiki pages of the [M4](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_M4) and the [NEO4](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_NEO4): [M4 1807](https://wiki.friendlyelec.com/wiki/images/e/e4/NanoPi-M4-1807_Drawing%28dxf%29.zip) and [NEO4 1808](https://wiki.friendlyelec.com/wiki/images/3/38/NanoPi_NEO4_1808_Drawing%28dxf%29.zip) (history 34) | No longer sold ("Discontinued" in FriendlyELEC's shop) |
 | FriendlyELEC NanoPi R4S (`NanoPiR4S`) | Official dimension drawings (DXF) from the [wiki page](https://wiki.friendlyelec.com/wiki/index.php/NanoPi_R4S): [4GB 2008](https://wiki.friendlyelec.com/wiki/images/1/18/NanoPi_R4S_4GB_2008_dxf.zip) and [1GB 2008](https://wiki.friendlyelec.com/wiki/images/a/ab/NanoPi_R4S_1GB_2008_dxf.zip), and the [4GB 2008 schematic](https://wiki.friendlyelec.com/wiki/images/c/c2/NanoPi-R4S-4GB-2008-Schematic.pdf) (sheet 20, "Holes"). 66 x 66 mm, four 3 mm holes 3 mm from the edges (the schematic's "3MM HOLE", the 1.0 mm circles on the drawing); microSD on top of the board at one end (history 36) | High for the outline, the hole positions and the connectors. The size of the holes and which ones they are come from the schematic and from how FriendlyELEC draws the holes of its other boards. No official 3D model and no heights: checked against the outline and, as boxes 30 mm tall, the ports, the button, the microSD card and the pin headers at the edges |
@@ -903,8 +934,9 @@ The material used for the prints and which direction was loose (front-back, up-d
 - [ ] Print `NanoPiR1` and try it with a NanoPi R1: the three holes, M2 screws in the 1.7 mm pilot holes of the 4 mm standoffs, the notch at the microSD card under the board, the one claw of the screwless version, and the parts under the board on the 5 mm standoffs (no heights and no 3D model; history 35)
 - [ ] Print `NanoPiR4S` and try it with a NanoPi R4S: M2.5 screws in the 3 mm holes (their size is only in the schematic), the parts under the board on the 5 mm standoffs, and the screwless claws and clips beside the pin headers (no heights and no 3D model; history 35)
 - [ ] Print `NanoPiM5`, `NanoPiR5S` and `NanoPiR5C` and try them with the boards (M5 or M6V2, R5S-LTS, R6S or R6C, R5C): an M.2 SSD (on the R5C, a Wi-Fi card) under the board on the 8 mm standoffs, the parts under the board (no heights and no 3D model), M2.5 screws in the 2.2 mm pilot holes (M2 in 1.7 mm on `NanoPiR5C`), the countersinks that break through the ends of a flat plate and the notch at the end of `NanoPiR5C` (history 37)
+- [ ] Print `NanoPiNEO3Plus`, `NanoPiR28S` and `NanoPiR3SLTS` and try them with the boards: M2.5 screws in the 2.2 mm pilot holes on `NanoPiNEO3Plus` and M2 in 1.7 mm on the other two (the hole sizes are only in the schematics), the 0.8 mm walls and the countersinks that break through the edges of a flat plate on `NanoPiR28S` and `NanoPiR3SLTS`, the R28S's eMMC module under the board on the 8 mm standoffs, the parts under the board on the 5 mm standoffs (no heights and no 3D model), a right-angle USB-C plug at the R28S's microSD end, and the R3S-LTS's MIPI-DSI flat cable towards the frame (history 39)
 - [ ] The other KICKPI boards (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): add them if KICKPI publishes a Six Views drawing or a 3D model, with the board's thickness and the heights of the parts under it (history 27)
-- [ ] FriendlyELEC NanoPi NEO3 Plus and R28S: add them, sizing the holes from the schematics ("3MM HOLE" and "2.5MM_HOLE"), and look for the R3S-LTS's hole sizes in its schematic (history 37)
+- [x] FriendlyELEC NanoPi NEO3 Plus and R28S: add them, sizing the holes from the schematics ("3MM HOLE" and "2.5MM_HOLE"), and look for the R3S-LTS's hole sizes in its schematic (history 37) → the R3S-LTS schematic lists three "2MM_HOLE"; added as `NanoPiNEO3Plus`, `NanoPiR28S` and `NanoPiR3SLTS` (history 39). Not tried on a print
 - [ ] FriendlyELEC NanoPi R2S and Zero2: add them if FriendlyELEC publishes their hole sizes, on a drawing, in a schematic or in a 3D model (history 32)
 - [x] FriendlyELEC NanoPi R4S: match the four "3MM HOLE" and seven "2MM_HOLE" of its schematic to the pads of its drawings, and add it (history 34) → the 3 mm holes are the four 1.0 mm circles, as on FriendlyELEC's other drawings; added as `NanoPiR4S` (history 36). Not tried on a print
 - [x] LattePanda Mu Mini Carrier (DFR1293): the module and cooler hang about 29 mm under the carrier. Tall standoffs or an opening for the cooler? → not made for now, the maintainer's decision (2026-11-17, history 12)
@@ -976,6 +1008,9 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoPiR4S | 17.607 | 18.144 | 18.250 | 18.787 | 17.700 | 18.237 |
 | NanoPiR5C | 14.133 | 14.372 | 14.755 | 14.994 | 14.224 | 14.463 |
 | NanoPiR5S | 22.331 | 22.882 | 22.974 | 23.525 | 22.424 | 22.975 |
+| NanoPiNEO3Plus | 10.667 | 11.028 | 11.133 | 11.494 | 10.656 | 11.017 |
+| NanoPiR28S | 9.751 | 10.070 | 10.145 | 10.463 | 9.681 | 9.999 |
+| NanoPiR3SLTS | 14.346 | 14.522 | 14.968 | 15.143 | 14.436 | 14.612 |
 
 **Upright landscape (`_upright-landscape`)**
 
@@ -1013,6 +1048,9 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoPiR4S | 20.178 | 20.715 | 20.821 | 21.358 | 20.271 | 20.807 |
 | NanoPiR5C | 14.346 | 14.585 | 14.968 | 15.207 | 14.436 | 14.675 |
 | NanoPiR5S | 23.513 | 24.064 | 24.155 | 24.705 | 23.606 | 24.156 |
+| NanoPiNEO3Plus | 12.536 | 12.897 | 13.002 | 13.362 | 12.525 | 12.886 |
+| NanoPiR28S | 11.505 | 11.824 | 12.009 | 12.327 | 11.434 | 11.753 |
+| NanoPiR3SLTS | 16.607 | 16.782 | 17.228 | 17.404 | 16.697 | 16.873 |
 
 **Upright portrait, screwless (`_upright-portrait_screwless`)**
 
@@ -1102,6 +1140,9 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoPiR4S | 17.005 | 17.168 | 17.353 |
 | NanoPiR5C | 13.509 | 13.672 | 13.224 |
 | NanoPiR5S | 21.826 | 21.989 | 21.541 |
+| NanoPiNEO3Plus | 9.987 | 10.150 | 10.163 |
+| NanoPiR28S | 9.068 | 9.342 | 9.276 |
+| NanoPiR3SLTS | 13.716 | 13.880 | 14.066 |
 
 **Flat landscape (`_flat-landscape`)**
 
@@ -1139,6 +1180,9 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoPiR4S | 17.005 | 17.168 | 16.720 |
 | NanoPiR5C | 13.716 | 13.879 | 13.431 |
 | NanoPiR5S | 20.485 | 20.648 | 20.200 |
+| NanoPiNEO3Plus | 9.987 | 10.150 | 10.163 |
+| NanoPiR28S | 9.063 | 9.336 | 9.271 |
+| NanoPiR3SLTS | 13.716 | 13.880 | 13.431 |
 
 **Shelf portrait (`_shelf-portrait`)**
 
@@ -1176,6 +1220,9 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoPiR4S | 19.967 | 21.088 | 20.759 |
 | NanoPiR5C | 14.005 | 15.126 | 14.797 |
 | NanoPiR5S | 23.326 | 24.446 | 24.118 |
+| NanoPiNEO3Plus | 12.431 | 13.552 | 13.223 |
+| NanoPiR28S | 11.402 | 12.523 | 12.194 |
+| NanoPiR3SLTS | 16.425 | 17.546 | 17.217 |
 
 **Shelf landscape (`_shelf-landscape`)**
 
@@ -1213,6 +1260,9 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | NanoPiR4S | 17.397 | 18.517 | 18.189 |
 | NanoPiR5C | 14.044 | 15.164 | 14.836 |
 | NanoPiR5S | 21.980 | 23.101 | 22.772 |
+| NanoPiNEO3Plus | 10.562 | 11.683 | 11.354 |
+| NanoPiR28S | 9.645 | 10.766 | 10.437 |
+| NanoPiR3SLTS | 14.166 | 15.287 | 14.958 |
 
 **Other parts**
 
