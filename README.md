@@ -344,8 +344,8 @@ Each claw and clip is placed where nothing on the board comes near it: `--check`
 | `LP3Delta` | 8 mm | 2, near the corners | 2, power and HDMI edge |
 | `MuLite` | 7.5 mm | 2, clear of the power and reset buttons | 2, other short end |
 | `N2Plus`, `M1` | 10 mm | 2, on top of the heatsink's side wall | 2, on top of the other side wall |
-| `OPi5` | 8 mm | 2, near the corners | 2, power and HDMI edge, past its last port |
-| `OPi5Plus` | 8 mm | 2, clear of the ports on that edge | 2, other short end |
+| `OPi5` | 8 mm | 2, near the corners | 1, power and HDMI edge, at the corner past the camera connector |
+| `OPi5Plus` | 8 mm | 1, at the end with the 40-pin header | 2, other short end |
 | `OrinNano` | 8 mm | 2, near the corners | 2, other short end |
 | `K2B`, `K5C`, `K7C`, `K8C`, `K1Mini` | 7.5 mm | 2, near the corners | 2, other short end |
 | `NanoPiR1` | 7.5 mm | 1, between the LED and the Ethernet port | 2, other long edge, between the antenna connector and the micro USB port |
@@ -354,6 +354,8 @@ Each claw and clip is placed where nothing on the board comes near it: `--check`
 | `Drive25` | 10 mm | 2 stiff posts, with pins into the side holes | 2 springy posts, into the side holes on the other side |
 
 - On `ROCK5B` there is room for only one claw: along the GPIO edge the ROCK 5B's microSD card sticks out under the board, two connectors stand next to it and the GPIO header takes most of the rest. With the two clips and the pins in all four holes, it holds the board at three points.
+- On `OPi5` there is room for only one clip: along the power and HDMI edge the ports, a display connector, whose flat cable comes out across that edge, and a camera connector run from 7 mm to 7.2 mm from the end with the USB-A ports. With the two claws and the pins in all four holes, it holds the board at three points.
+- On `OPi5Plus` there is room for only one claw: along the edge that faces the frame, the microSD card, the audio jack, an LED, the microphone, the infrared receiver, the buttons and the USB ports run from 13.9 mm from the end with the 40-pin header to 5.9 mm from the other end. With the two clips and the pins in all four holes, it holds the board at three points.
 - On `NanoPiR1` there is room for only one claw: along the edge that faces the frame, the LED and the USB-A ports stand at one end and an Ethernet port at the other, and the claw keeps 3 mm or more from the space in front of each. With the two clips and the pins in the board's three holes, it holds the board at three points. The R1 has no official 3D model: the claw and the clips were checked against its connectors drawn from the official drawing as boxes 30 mm tall.
 - On `N2Plus` and `M1` the claws and clips reach over the tops of the heatsink's side walls, not over the board, and the pins go into the heatsink's four M3 holes, the ones the screws go into on the other versions.
 - On `NanoKVMLite` the cradle stands on the 6 mm standoffs as part of the plate, so there is nothing to screw: push the board into it as into the separate cradle.

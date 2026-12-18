@@ -725,6 +725,18 @@ The maintainer asked for FriendlyELEC's NanoPi boards with the Rockchip RK3568, 
 - **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 9.8 mm and 11.1 MPa (upright landscape and shelf portrait of the 90 x 62 mm brackets) and 2.1 mm and 10.3 MPa on `NanoPiR5C`. The DIN rail versions are within 0.1 mm of these, except flat landscape on `NanoPiM5`, where the board sits further along the rail: 7.7 mm and 11.0 MPa. Flat landscape on DIN rail reaches 11.2 MPa on `NanoPiR5S` (7.0 mm).
 - 894 models and one cradle, 35 release files.
 
+### History 38: the screwless `OPi5` and `OPi5Plus` against their official 3D models (2026-12-18)
+
+With their official 3D models (`--board-step`), `--check` failed for the screwless versions of `OPi5` and `OPi5Plus`, in both upright orientations: a clip of `OPi5` and a claw of `OPi5Plus` stood on parts that are only in the official models. History 28 gave all 114 screwless models as passing against the official models; these four did not. The workflow could not see it, because it has no official models and the definitions did not have these parts. Each bracket loses one clip or claw, and the parts go into the definitions. Nothing changes in the generator.
+
+- **`OPi5`.** The clip at `l` = 68 on the `s` = 0 edge overlapped the official model by 2.20 mm3: its head reached over a flat-cable connector from `l` = 61.42 to 82.0, 0.16 mm from the edge and 2.0 mm tall, with a box under the board below it. In the official model the connector and the box are part of the PCB's solid, which runs along the whole edge, so the plug zones left them out with it (history 28). Next to it, 1.73 mm from the edge, is a smaller connector from `l` = 83.81 to 92.81, with a box under it too. On the interface diagram of the product page they are LCD2, a display connector whose flat cable comes out across the edge, and CAM3, a board-to-board connector that the camera's cable plugs into from above. Both are now parts of the definition, LCD2 with a plug zone (CAM3 is more than 1 mm from the edge). With them, a clip keeps 3 mm clear of the plug zones only from `l` = 90 to 97, too short for two, so there is one clip, at `l` = 97, 1.19 mm past CAM3 and 3 mm from the corner, the furthest that loading allows (a clip at 90 also passes `--check`). The claws stay at `l` = 3 and 97 on the `s` = S edge.
+- **`OPi5Plus`.** The claw at `l` = 37 on the `s` = S edge overlapped the official model's microphone (`l` = 35.37 to 40.87, up to 0.25 mm past the edge, 2.5 mm tall) by 4.83 mm3, and the plug zone that the check makes in front of that solid by 72.00 mm3. The LED next to it (`l` = 28.25 to 31.75) also stands within the claws' reach. Both are now parts of the definition, with plug zones. Along that edge the microSD card, the audio jack, the LED, the microphone, the infrared receiver, the buttons and the USB ports now run from `l` = 13.92 to 94.15, and their plug zones leave room only for the claw at `l` = 3, past the 40-pin header, as on `ROCK5B` (history 28). The clips stay at `s` = 10 and 21 on the `l` = L end.
+- **Three points.** To compare how well the brackets with one claw or one clip hold the board, a rigid board was put on its four standoffs (the four points 3 mm from each hole centre) under its claws and clips (the two ends of each, 0.3 mm in from the edge), each with 0.1 mm of play, and the highest that any point of the edge can rise was found by linear programming. On `OPi5` the most is 0.20 mm, at the corner of the microSD end and the power and HDMI edge, and the USB-C power port can rise 0.18 mm (0.17 and 0.16 mm with the two clips at 68 and 94; with no clip, 14 mm). On `OPi5Plus` the most is 0.22 mm at the corner of the USB 2.0 ports, as with the two claws, and 0.19 mm at the corner past the USB ports on the `s` = S edge (0.16 mm). `ROCK5B` gives 0.22 mm at most. The estimate leaves out how the board and the clips bend.
+- **Volumes.** The screwless versions of `OPi5` lose 0.152 to 0.153 cm3 and those of `OPi5Plus` 0.389 cm3 in upright landscape and 0.153 cm3 in upright portrait (section 10). The other versions do not change.
+- `--check` with the official 3D models: all 10 models of each board pass (20x20). Without them, as in the workflow, every model passes. A copy of the definitions with the new parts and the old claws and clips fails in upright portrait (20x20): 2.22 mm3 with the board and 45.56 mm3 with the plug zones on `OPi5`, 7.50 mm3 with the board on `OPi5Plus`. So the workflow would now catch them.
+- The other boards with an official 3D model at hand were checked the same way, every model of every mount: none fails.
+- 894 models and one cradle, 35 release files.
+
 ## 5. Current dimensions (main ones)
 
 See the constants in `sbc_brackets.py` for the details, and each board's definition in `boards/` for its own dimensions.
@@ -1015,8 +1027,8 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | MuLite | 28.267 | 28.910 | 28.360 |
 | N2Plus | 25.539 | 26.182 | 25.631 |
 | M1 | 32.505 | 33.148 | 32.598 |
-| OPi5 | 18.151 | 18.795 | 18.244 |
-| OPi5Plus | 23.667 | 24.310 | 23.760 |
+| OPi5 | 17.999 | 18.642 | 18.092 |
+| OPi5Plus | 23.514 | 24.157 | 23.607 |
 | OrinNano | 22.538 | 23.181 | 22.631 |
 | NanoKVMLite | 10.698 | 11.228 | 10.735 |
 | Drive25 | 19.639 | 20.282 | 19.732 |
@@ -1041,8 +1053,8 @@ Without the `_standoffs` suffix and with it. Flat and shelf have no `_standoffs`
 | MuLite | 26.779 | 27.422 | 26.872 |
 | N2Plus | 30.664 | 31.307 | 30.757 |
 | M1 | 36.221 | 36.864 | 36.314 |
-| OPi5 | 19.305 | 19.946 | 19.397 |
-| OPi5Plus | 23.015 | 23.658 | 23.108 |
+| OPi5 | 19.152 | 19.794 | 19.245 |
+| OPi5Plus | 22.626 | 23.269 | 22.719 |
 | OrinNano | 22.075 | 22.719 | 22.168 |
 | NanoKVMLite | 10.419 | 11.540 | 10.948 |
 | Drive25 | 18.850 | 19.493 | 18.943 |
