@@ -314,38 +314,44 @@ def add_spacers(s, pts, h, d_boss, d_pilot, foot=None):
     return s
 
 
-def official(step_path):
-    """Place a board's official 3D model on its bracket, for interference checks only. A definition lists the official models
-    it fits in official_models (boards/README.md). A model published only as STL is read as a closed mesh. Returns (board,
-    parts). Some models are partly surfaces rather than solids (e.g. the ROCK 5B+ PCB), so the shells that belong to no solid
-    are returned as parts too"""
+def official_board(step_path):
+    """The board whose definition lists this official 3D model in official_models (boards/README.md), told by the file name"""
     name = os.path.basename(step_path)
     for B in BOARDS:
         if name in B.official_models:
-            m = B.official_models[name]
-            rot = (m["rotate"] + (0 if B.frame_edge == "s=0" else 180)) % 360   # (l, s) -> (x, y) turns half a turn for s=S
-            cx, cy = m["centre"]
-            loc = (Pos(0, T + BOARD_Y0 + B.S / 2, Z0 + T + B.standoffs["h"] - m["underside"]) * Rot(0, 0, rot) * Pos(-cx, -cy, 0)
-                   * Rot(m.get("tilt", 0), 0, 0))
-            if name.lower().endswith(".stl"):
-                mesh = TopoDS_Shape(); StlAPI_Reader().Read(mesh, step_path)
-                sew = BRepBuilderAPI_Sewing(1e-3); sew.Add(mesh); sew.Perform()
-                mk = BRepBuilderAPI_MakeSolid(); mk.Add(TopoDS.Shell(sew.SewedShape()))
-                part = Solid(mk.Solid())
-                part = part if part.volume > 0 else Solid(part.wrapped.Reversed())
-            else:
-                part = import_step(step_path)
-            if "exclude" in m:   # top-level parts that are not on the board on a bracket, such as the case base it comes on
-                missing = set(m["exclude"]) - {c.label for c in part.children}
-                if missing:
-                    raise SystemExit(f"{name}: no top-level part named {', '.join(sorted(missing))} to exclude")
-                part = Compound(children=[c for c in part.children if c.label not in m["exclude"]])
-            model = moved(loc, part)
-            solids = model.solids()
-            in_solid = {sh for so in solids for sh in so.shells()}
-            return B, [c for c in solids if c.volume > 0.5] + [sh for sh in model.shells() if sh not in in_solid]
+            return B
     known = ", ".join(n for B in BOARDS for n in B.official_models)
     raise SystemExit(f"{name}: not a known official 3D model (known: {known})")
+
+
+def official(step_path):
+    """Place a board's official 3D model on its bracket, for interference checks only. A model published only as STL is read
+    as a closed mesh. Returns (board, parts). Some models are partly surfaces rather than solids (e.g. the ROCK 5B+ PCB), so
+    the shells that belong to no solid are returned as parts too"""
+    name = os.path.basename(step_path)
+    B = official_board(step_path)
+    m = B.official_models[name]
+    rot = (m["rotate"] + (0 if B.frame_edge == "s=0" else 180)) % 360   # (l, s) -> (x, y) turns half a turn for s=S
+    cx, cy = m["centre"]
+    loc = (Pos(0, T + BOARD_Y0 + B.S / 2, Z0 + T + B.standoffs["h"] - m["underside"]) * Rot(0, 0, rot) * Pos(-cx, -cy, 0)
+           * Rot(m.get("tilt", 0), 0, 0))
+    if name.lower().endswith(".stl"):
+        mesh = TopoDS_Shape(); StlAPI_Reader().Read(mesh, step_path)
+        sew = BRepBuilderAPI_Sewing(1e-3); sew.Add(mesh); sew.Perform()
+        mk = BRepBuilderAPI_MakeSolid(); mk.Add(TopoDS.Shell(sew.SewedShape()))
+        part = Solid(mk.Solid())
+        part = part if part.volume > 0 else Solid(part.wrapped.Reversed())
+    else:
+        part = import_step(step_path)
+    if "exclude" in m:   # top-level parts that are not on the board on a bracket, such as the case base it comes on
+        missing = set(m["exclude"]) - {c.label for c in part.children}
+        if missing:
+            raise SystemExit(f"{name}: no top-level part named {', '.join(sorted(missing))} to exclude")
+        part = Compound(children=[c for c in part.children if c.label not in m["exclude"]])
+    model = moved(loc, part)
+    solids = model.solids()
+    in_solid = {sh for so in solids for sh in so.shells()}
+    return B, [c for c in solids if c.volume > 0.5] + [sh for sh in model.shells() if sh not in in_solid]
 
 
 # ======================= Cradle (for a board with no mounting holes) =======================

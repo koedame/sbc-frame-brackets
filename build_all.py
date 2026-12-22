@@ -19,12 +19,16 @@ Usage:
                                                # check against the boards' official 3D models (not put in viewer.html)
   python build_all.py --coupons                # also write fit test coupons (clearance 0.00 / 0.05 / 0.10 mm)
   python build_all.py                          # everything (every model in 3MF, STL and STEP, and viewer.html) to models/
+  python build_all.py --check --jobs 2         # the boards are built and checked in separate processes, by default as many at once as
+                                               # there are CPUs and free memory for (--jobs); the output is the same, board by board
 
 pack_release.py arranges what a full build with --coupons wrote into the files of a release (one zip per bracket).
 
 Requirements: Python 3.12 to 3.14, build123d (plus trimesh, shapely, networkx, rtree and manifold3d for --check)
 """
 import argparse, ast, glob, json, os, sys
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from build123d import Pos, Compound, Mesher, export_step, export_stl
 import sbc_brackets as sb
 
@@ -36,6 +40,7 @@ RETAIN = {"forward": (0, RETAIN_D, 0), "up": (RETAIN_D, 0, 0), "down": (-RETAIN_
 LOCATE_D = 0.5
 HELD_MIN = 0.001
 LOCATE = {"+x": (LOCATE_D, 0, 0), "-x": (-LOCATE_D, 0, 0), "+y": (0, LOCATE_D, 0), "-y": (0, -LOCATE_D, 0)}
+JOB_GIB, JOB_GIB_OFFICIAL = 1.5, 3.0
 
 
 def model_id(B, series, spacer, orient=sb.UPRIGHT, screwless=False):
@@ -107,44 +112,51 @@ def disagree(doubts):
     return "" if not doubts else "  OCC and mesh disagree (check fails): " + "; ".join(doubts)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default=os.path.join(HERE, "models"))
-    ap.add_argument("--board-step", action="append", default=[], metavar="PATH",
-                    help="a board's official 3D model (STEP, or STL for one published only as STL), used for the board interference check in place of the simplified board. "
-                         "Repeat for several models; the file name tells which board it is (official_models in boards/<board>.json). Not put in viewer.html")
-    ap.add_argument("--check", action="store_true", help="check every model built; exit 1 if any check fails")
-    ap.add_argument("--coupons", action="store_true")
-    ap.add_argument("--board", nargs="+", choices=[B.name for B in sb.BOARDS], default=[B.name for B in sb.BOARDS])
-    ap.add_argument("--mount", nargs="+", choices=["20", "40", "DIN"], default=["20", "40", "DIN"])
-    ap.add_argument("--orient", nargs="+", choices=list(sb.ORIENTS), default=list(sb.ORIENTS))
-    ap.add_argument("--format", nargs="+", choices=FORMATS, default=FORMATS,
-                    help="viewer.html shows only the models built in the same run")
-    a = ap.parse_args()
-    a.mount = [x if x == "DIN" else int(x) for x in a.mount]
+def default_jobs(n, job_gib, cgroup="/sys/fs/cgroup", meminfo="/proc/meminfo"):
+    """How many boards to build at once: at most n, the CPUs this process may use (affinity, capped by the cgroup's cpu.max),
+    and the free memory divided by job_gib. Free memory is the cgroup's memory.max - memory.current + inactive_file
+    (page cache the kernel can drop), or MemAvailable when the cgroup has no limit"""
+    cpus = len(os.sched_getaffinity(0))
+    try:
+        quota, period = open(f"{cgroup}/cpu.max").read().split()
+        if quota != "max":
+            cpus = min(cpus, int(quota) // int(period))
+    except (OSError, ValueError):
+        pass
+    free = None
+    try:
+        limit = open(f"{cgroup}/memory.max").read().strip()
+        if limit != "max":
+            stat = dict(line.split() for line in open(f"{cgroup}/memory.stat"))
+            free = int(limit) - int(open(f"{cgroup}/memory.current").read()) + int(stat.get("inactive_file", 0))
+    except (OSError, ValueError):
+        pass
+    if free is None:
+        free = next(int(line.split()[1]) * 1024 for line in open(meminfo) if line.startswith("MemAvailable:"))
+    return max(1, min(n, cpus, int(free / (job_gib * 2**30))))
+
+
+def build_board(job):
+    """Build (and with --check, check) one board's cradle and then all its models, in one process: the cradle's meshes and
+    the official 3D models are reused by every model of the board, and nothing is shared with other boards. Returns the
+    lines to print, the failed models, how many were checked and what the board adds to viewer.html"""
+    name, a, steps = job
+    B = next(B for B in sb.BOARDS if B.name == name)
     viewer = "viewer" in a.format
-    os.makedirs(a.out, exist_ok=True)
-    boards = [B for B in sb.BOARDS if B.name in a.board]
     if a.check:
-        if bad := undirected_extrudes():
-            sys.exit("extrude() without dir= or both=True, so its direction follows the face's normal: " + ", ".join(bad))
         import checks_print as cp, checks_time as ct, checks_overlap as co
-    boards_chk = {B.name: [("board", [B.ghost()])] for B in boards}   # what the board overlap is measured against (board frame)
-    official = {}
-    for p in a.board_step:
-        B, solids = sb.official(p)
-        official.setdefault(B.name, []).append((os.path.basename(p), solids))
-    boards_chk.update((n, v) for n, v in official.items() if n in boards_chk)
+    official = [(os.path.basename(p), sb.official(p)[1]) for p in steps]
+    boards_chk = official or [("board", [B.ghost()])]   # what the board overlap is measured against (board frame)
     frames = {s: sb.mount_frames(s, 300) for s in a.mount}
-    models = []; ghosts = {}; cradles = {}; failed = []; n_checked = 0
-    for B in [B for B in boards if B.cradle()]:   # a board with no mounting holes snaps into a cradle that is screwed on
+    lines = []; models = []; ghosts = {}; cradles = {}; failed = []; n_checked = 0
+    if B.cradle():   # a board with no mounting holes snaps into a cradle that is screwed on
         n, c = f"{B.name}_cradle", B.cradle()
         write(c, a.format, a.out, n)
         bb = c.bounding_box()
         line = f"{n:40s} size {[round(x, 1) for x in (bb.size.X, bb.size.Y, bb.size.Z)]} mm  volume {round(c.volume / 1000, 1)} cm3"
         if a.check:
             hits = []; doubts = []; bad = len(c.solids()) != 1
-            for lab, gs in boards_chk[B.name]:
+            for lab, gs in boards_chk:
                 v, ar = overlap(B.cradle_placed(), gs, doubts, lab)
                 hits.append(f"{lab} overlap {v:.2f} mm3" + ("" if all(g.solids() for g in gs) else f" + {ar:.2f} mm2 of surface"))
                 bad |= round(v, 2) > 0 or round(ar, 2) > 0
@@ -156,10 +168,9 @@ def main():
             n_checked += 1
             if bad:
                 failed.append(n)
-        print(line)
-        boards_chk[B.name] = [(lab, gs + [B.cradle_placed()]) for lab, gs in boards_chk[B.name]]   # the brackets must clear it too
-    for B, orient, series, spacer, screwless in [(B, o, se, sp, sl) for B in boards for o in a.orient for se in a.mount
-                                                  for sp, sl in sb.variants(B, o)]:
+        lines.append(line)
+        boards_chk = [(lab, gs + [B.cradle_placed()]) for lab, gs in boards_chk]   # the brackets must clear it too
+    for orient, series, spacer, screwless in [(o, se, sp, sl) for o in a.orient for se in a.mount for sp, sl in sb.variants(B, o)]:
         n = model_id(B, series, spacer, orient, screwless)
         M = sb.place(B, orient, series)
         Bs = B.screwless_board() if screwless else B
@@ -191,8 +202,8 @@ def main():
                           if round(co.common_volume(Pos(*v) * s, fr, doubts, f"moved {d} on the {lab}"), 2) <= 0]
             hits = []; bad = any(round(v, 2) > 0 for v in hit_frame) or len(s.solids()) != 1 or bool(loose)
             dh = Bs.standoffs["h"] - B.standoffs["h"]
-            chk = boards_chk[B.name] if not screwless else (
-                [(lab, [sb.moved(Pos(0, 0, dh), g) for g in gs]) for lab, gs in official[B.name]] if B.name in official
+            chk = boards_chk if not screwless else (
+                [(lab, [sb.moved(Pos(0, 0, dh), g) for g in gs]) for lab, gs in official] if official
                 else [("board", [B.screwless_ghost()])])
             for lab, gs in chk:
                 v, ar = overlap(s, [sb.moved(M, g) for g in gs], doubts, lab)
@@ -210,7 +221,7 @@ def main():
                 slack = [nm for nm, f in hooks
                          if co.common_volume(M * f, M * Pos(0, 0, RETAIN_D) * gd, doubts, f"board lifted at the {nm}") < HELD_MIN]
                 zones = [M * z for _, z in B.screwless_zones([sb.moved(Pos(0, 0, dh), g).bounding_box()
-                                                              for _, gs in official.get(B.name, []) for g in gs])]
+                                                              for _, gs in official for g in gs])]
                 tabs = B.screwless_features()[0]
                 plug = sum(overlap(M * f, zones, doubts, "plug zones")[0] for f in tabs + [f for _, f in hooks]) if zones else 0.0
                 hits.append(("located" if not free else f"not located: the board moves {LOCATE_D} mm " + ", ".join(free))
@@ -235,10 +246,49 @@ def main():
             n_checked += 1
             if bad:
                 failed.append(n)
-        print(line)
+        lines.append(line)
         if viewer:
             m["mesh"] = mesh(s)
         models.append(m)
+    return dict(lines=lines, failed=failed, checked=n_checked, ghosts=ghosts, cradles=cradles, models=models)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.path.join(HERE, "models"))
+    ap.add_argument("--board-step", action="append", default=[], metavar="PATH",
+                    help="a board's official 3D model (STEP, or STL for one published only as STL), used for the board interference check in place of the simplified board. "
+                         "Repeat for several models; the file name tells which board it is (official_models in boards/<board>.json). Not put in viewer.html")
+    ap.add_argument("--check", action="store_true", help="check every model built; exit 1 if any check fails")
+    ap.add_argument("--coupons", action="store_true")
+    ap.add_argument("--board", nargs="+", choices=[B.name for B in sb.BOARDS], default=[B.name for B in sb.BOARDS])
+    ap.add_argument("--mount", nargs="+", choices=["20", "40", "DIN"], default=["20", "40", "DIN"])
+    ap.add_argument("--orient", nargs="+", choices=list(sb.ORIENTS), default=list(sb.ORIENTS))
+    ap.add_argument("--format", nargs="+", choices=FORMATS, default=FORMATS,
+                    help="viewer.html shows only the models built in the same run")
+    ap.add_argument("--jobs", type=int, metavar="N",
+                    help="boards built at once, each in its own process (default: as many as there are CPUs and free memory for, "
+                         f"{JOB_GIB:g} GiB each, {JOB_GIB_OFFICIAL:g} GiB with --board-step). 1 builds them one after another in this process")
+    a = ap.parse_args()
+    if a.jobs is not None and a.jobs < 1:
+        ap.error("--jobs must be 1 or more")
+    a.mount = [x if x == "DIN" else int(x) for x in a.mount]
+    viewer = "viewer" in a.format
+    os.makedirs(a.out, exist_ok=True)
+    boards = [B for B in sb.BOARDS if B.name in a.board]
+    if a.check and (bad := undirected_extrudes()):
+        sys.exit("extrude() without dir= or both=True, so its direction follows the face's normal: " + ", ".join(bad))
+    steps = {}
+    for p in a.board_step:
+        steps.setdefault(sb.official_board(p).name, []).append(p)
+    jobs = [(B.name, a, steps.get(B.name, [])) for B in boards]
+    n_jobs = a.jobs or default_jobs(len(jobs), JOB_GIB_OFFICIAL if a.board_step else JOB_GIB)
+    models = []; ghosts = {}; cradles = {}; failed = []; n_checked = 0
+    with ProcessPoolExecutor(n_jobs, mp_context=get_context("spawn")) as ex:
+        for r in (map if n_jobs == 1 else ex.map)(build_board, jobs):
+            print("\n".join(r["lines"]), flush=True)
+            models += r["models"]; ghosts.update(r["ghosts"]); cradles.update(r["cradles"]); failed += r["failed"]
+            n_checked += r["checked"]
     if a.coupons:
         for series in [x for x in a.mount if x != "DIN"]:
             for i, fit in enumerate(sb.COUPON_FITS):

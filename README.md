@@ -527,6 +527,7 @@ python build_all.py --board PiB --mount 20 --orient flat-portrait --format 3mf -
 
 This writes only the model you ask for, here `PiB_2020_flat-portrait.3mf`, to `models/` and checks it.
 Without any of `--board`, `--mount`, `--orient` and `--format`, it builds all 966 models and the cradle in every format and `viewer.html`, which takes several minutes (more with `--check`).
+The boards are built side by side, each in its own process, as many at once as there are CPUs and free memory for; `--jobs N` sets how many.
 
 > [!NOTE]
 > On minimal Linux installs (containers, servers), OpenCascade needs libGL. If you see `ImportError: libGL.so.1`, install it, for example with `sudo apt install libgl1` on Debian and Ubuntu.
