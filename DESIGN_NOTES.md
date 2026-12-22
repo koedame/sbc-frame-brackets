@@ -3,7 +3,7 @@
 Notes for picking this project up and carrying on. The README says *what* is here; these notes say *why* it is the way it is and *what to do next*.
 Read these notes before you resume work.
 
-Last updated: 2026-12-18
+Last updated: 2026-12-22
 
 ---
 
@@ -764,6 +764,16 @@ The NanoPi NEO3 Plus and R28S, left for later in history 37, are added as `NanoP
 - `--check`: no overlap with the frame or the board and no unsupported area in all 72 models, every one held, and the DIN leaf springs bend freely in all 24 DIN models.
 - **Beam estimates** (table in history 8). A 10 N push at the far edge gives at most 2.7 mm and 8.5 MPa on `NanoPiNEO3Plus`, 2.5 mm and 8.6 MPa on `NanoPiR28S` and 3.5 mm and 8.2 MPa on `NanoPiR3SLTS` (upright landscape and shelf portrait). The DIN rail versions are within 0.1 mm of these, except flat, where the board sits further along the rail: 1.7 mm and 8.0 MPa on `NanoPiNEO3Plus`, 1.5 mm and 8.2 MPa on `NanoPiR28S`, and 2.4 mm and 7.8 MPa on `NanoPiR3SLTS` (flat portrait).
 - 966 models and one cradle, 38 release files.
+
+### History 40: boards built side by side (2026-12-22)
+
+The check of every model, on each pull request that changes the generator and again before each release, had grown to 33 to 65 minutes with 966 models. Nearly all of it is `build_all.py --check --coupons` (2,806, 2,843 and 3,641 s in the last three runs before this change), which built one model after another in one process: on 24 models of `NanoPiNEO` it kept about 1.3 CPUs busy (84 s, 108 s of CPU time), and the runner has 4.
+
+- **One process per board.** `build_all.py` hands each board to one of a set of processes started fresh (spawned, not forked from a process that has loaded OpenCascade), as many as `--jobs` says, and a process takes the next board when it has finished one. By default that is the number of CPUs it may use, or fewer if the free memory does not hold 1.5 GiB for each (3 GiB with `--board-step`: one board with the ROCK 5B+ model reached 2.76 GB, history 23). `--jobs 1` builds the boards one after another in the one process, as before.
+- **Within a board, nothing changes.** The cradle is built and checked first and then added to what the brackets must clear, and the models follow in the same order, so the meshes that writing and checking the cradle leave on it, and those kept for an official 3D model, are made and reused as before. Boards share nothing: each board makes its own frames, rails and simplified boards, and loads only its own official 3D models.
+- **Same output, board by board.** Each board's lines are printed once it and the boards before it are done, in board order, and `viewer.html` and the list of failed models are put together in that order. The only line that moves is the cradle's, which comes just before the `NanoKVMLite` models instead of first.
+- **Checked against the serial build.** Every file of a full build with `--check --coupons` on 4 CPUs is the same as in release v0.24.0, which the serial `build_all.py` built on a runner from the commit before this change: all 967 STL files of the models and the cradle, the 6 coupons and `viewer.html` byte for byte, the 967 3MF files with their random UUIDs blanked and the 967 STEP files without the line with the time stamp. Its 967 lines of the checks are the same as in the log of that run, but for the cradle's, which has moved. With `--board-step` for `NanoKVMLite`, `OPi5` and `ROCK5B` (each board's simplified board written as a STEP file under the name of its official 3D model, as the vendors' files are not kept here), the 91 lines and the 3MF, STL and STEP files are the same as with the serial build.
+- **Time and memory.** Given 4 CPUs, with other work running on the same machine, the full build with `--check --coupons` took 1,617 s and 5,003 s of CPU time (3.1 CPUs busy). Each board's process reached 0.8 GiB at the most, and the first process 2.1 GiB, as it keeps what goes into `viewer.html`; 4.3 GiB in all.
 
 ## 5. Current dimensions (main ones)
 
