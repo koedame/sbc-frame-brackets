@@ -29,6 +29,7 @@ Requirements: Python 3.12 to 3.14, build123d (plus trimesh, shapely, networkx, r
 import argparse, ast, glob, json, os, sys
 from concurrent.futures import ProcessPoolExecutor
 from multiprocessing import get_context
+from pathlib import Path
 from build123d import Pos, Compound, Mesher, export_step, export_stl
 import sbc_brackets as sb
 
@@ -99,7 +100,7 @@ def undirected_extrudes():
     mirrored by a sign turns the other way and extrudes backwards"""
     found = []
     for f in sorted(glob.glob(os.path.join(HERE, "*.py"))):
-        for n in ast.walk(ast.parse(open(f, encoding="utf-8").read())):
+        for n in ast.walk(ast.parse(Path(f).read_text(encoding="utf-8"))):
             if (isinstance(n, ast.Call) and getattr(n.func, "id", getattr(n.func, "attr", None)) == "extrude"
                     and not any(k.arg == "dir" or (k.arg == "both" and getattr(k.value, "value", None) is True)
                                 for k in n.keywords)):
@@ -118,21 +119,21 @@ def default_jobs(n, job_gib, cgroup="/sys/fs/cgroup", meminfo="/proc/meminfo"):
     (page cache the kernel can drop), or MemAvailable when the cgroup has no limit"""
     cpus = len(os.sched_getaffinity(0))
     try:
-        quota, period = open(f"{cgroup}/cpu.max").read().split()
+        quota, period = Path(f"{cgroup}/cpu.max").read_text().split()
         if quota != "max":
             cpus = min(cpus, int(quota) // int(period))
     except (OSError, ValueError):
         pass
     free = None
     try:
-        limit = open(f"{cgroup}/memory.max").read().strip()
+        limit = Path(f"{cgroup}/memory.max").read_text().strip()
         if limit != "max":
-            stat = dict(line.split() for line in open(f"{cgroup}/memory.stat"))
-            free = int(limit) - int(open(f"{cgroup}/memory.current").read()) + int(stat.get("inactive_file", 0))
+            stat = dict(line.split() for line in Path(f"{cgroup}/memory.stat").read_text().splitlines())
+            free = int(limit) - int(Path(f"{cgroup}/memory.current").read_text()) + int(stat.get("inactive_file", 0))
     except (OSError, ValueError):
         pass
     if free is None:
-        free = next(int(line.split()[1]) * 1024 for line in open(meminfo) if line.startswith("MemAvailable:"))
+        free = next(int(line.split()[1]) * 1024 for line in Path(meminfo).read_text().splitlines() if line.startswith("MemAvailable:"))
     return max(1, min(n, cpus, int(free / (job_gib * 2**30))))
 
 
@@ -302,16 +303,16 @@ def main():
                     ghosts=ghosts,
                     cradles=cradles,
                     models=models)
-        tpl = open(os.path.join(HERE, "viewer.tpl.html"), encoding="utf-8").read()
-        three = open(os.path.join(HERE, "vendor", "three.min.js"), encoding="utf-8").read()
-        orbit = open(os.path.join(HERE, "vendor", "OrbitControls.js"), encoding="utf-8").read()
-        lic = open(os.path.join(HERE, "vendor", "LICENSE-three.txt"), encoding="utf-8").read().strip()
+        tpl = Path(HERE, "viewer.tpl.html").read_text(encoding="utf-8")
+        three = Path(HERE, "vendor", "three.min.js").read_text(encoding="utf-8")
+        orbit = Path(HERE, "vendor", "OrbitControls.js").read_text(encoding="utf-8")
+        lic = Path(HERE, "vendor", "LICENSE-three.txt").read_text(encoding="utf-8").strip()
         html = (tpl.replace("__THREE_LICENSE__", lic)
                    .replace("__THREE__", three.replace("</script", "<\\/script"))
                    .replace("__ORBIT__", orbit.replace("</script", "<\\/script"))
                    # The data comes from the board definitions; "<" escaped so that no string in it can close the <script>
                    .replace("__DATA__", json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")))
-        open(os.path.join(a.out, "viewer.html"), "w", encoding="utf-8").write(html)
+        Path(a.out, "viewer.html").write_text(html, encoding="utf-8")
         print("Wrote viewer.html")
     if a.check:
         if failed:
