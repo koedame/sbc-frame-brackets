@@ -11,9 +11,9 @@ Usage:
                                                # scripts names its direction; for DIN rail
                                                # against steel and aluminium rails, and whether the leaf springs can bend far enough to push on;
                                                # for a screwless version, that the board moved 0.5 mm along its plane hits the bracket (located),
-                                               # that lifted 0.3 mm it still touches every claw, clip and side post (held down: at least
-                                               # 0.001 mm3, as a side pin touches only on a corner), that the claws, clips and the tabs under them
-                                               # keep out of the plug zones, and the strain of the clips
+                                               # that lifted 0.3 mm it still touches every claw, clip and side post, or the cradle (held down:
+                                               # at least 0.001 mm3, as a side pin touches only on a corner), that the claws, clips and the tabs
+                                               # under them keep out of the plug zones, and the strain of the clips
                                                # (exit 1 if a check fails)
   python build_all.py --check --board-step vim1s-pcba-3d-v11.stp --board-step ROCK5B_v1.42_3D.step
                                                # check against the boards' official 3D models (not put in viewer.html)
@@ -219,7 +219,8 @@ def build_board(job):
                 free = [d for d, v in LOCATE.items()
                         if round(co.common_volume(s, M * Pos(*v) * gd, doubts, f"board moved {d}"), 2) <= 0]
                 hooks = B.screwless_hooks()
-                slack = [nm for nm, f in hooks
+                holds = [("cradle", B.screwless_features()[2][0])] if B.cradle_def else hooks
+                slack = [nm for nm, f in holds
                          if co.common_volume(M * f, M * Pos(0, 0, RETAIN_D) * gd, doubts, f"board lifted at the {nm}") < HELD_MIN]
                 zones = [M * z for _, z in B.screwless_zones([sb.moved(Pos(0, 0, dh), g).bounding_box()
                                                               for _, gs in official for g in gs])]

@@ -88,7 +88,7 @@ The `_screwless` version (upright orientations only) holds the board with no scr
 
 Put the claws and clips where nothing comes out of the edge. In front of every part that reaches an edge (within 1 mm of it or past it) but does not run along most of it, the space beyond the edge is kept for a plug, a card or a finger: 3 mm bigger than the part all round and 30 mm deep past it. No claw, clip or tab may reach into it. Parts with `"plug": false` have no such zone. With `--board-step`, a solid of the manufacturer's 3D model that is within 1 mm of an edge and at least 5 mm along it counts as a part that reaches the edge too, unless it lies within a part with `"plug": false` or within the thickness of the PCB (a pad round a hole).
 
-The standoffs of the screwless version are taller than those of the other versions when the clips need the length: they are raised in 0.5 mm steps until the clips bend no more than 0.58 %. `--check` reports, for every screwless model, whether the board is located (moved 0.5 mm along its plane, it hits the bracket), whether it is held down (lifted 0.3 mm, it touches every claw, clip and post), the overlap of the claws, clips and tabs with the plug zones (must be 0) and the clip strain.
+The standoffs of the screwless version are taller than those of the other versions when the clips need the length: they are raised in 0.5 mm steps until the clips bend no more than 0.58 %. `--check` reports, for every screwless model, whether the board is located (moved 0.5 mm along its plane, it hits the bracket), whether it is held down (lifted 0.3 mm, it touches every claw, clip and post, or the cradle), the overlap of the claws, clips and tabs with the plug zones (must be 0) and the clip strain.
 
 ### `official_models`
 
