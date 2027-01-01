@@ -530,7 +530,7 @@ Without any of `--board`, `--mount`, `--orient` and `--format`, it builds all 96
 The boards are built side by side, each in its own process, as many at once as there are CPUs and free memory for; `--jobs N` sets how many.
 
 > [!NOTE]
-> On minimal Linux installs (containers, servers), OpenCascade needs libGL. If you see `ImportError: libGL.so.1`, install it, for example with `sudo apt install libgl1` on Debian and Ubuntu.
+> On minimal Linux installs (containers, servers), OpenCascade needs libGL. Without it, importing build123d stops with `ImportError: Encountered an error while initializing the extension`. Install it, for example with `sudo apt install libgl1` on Debian and Ubuntu.
 
 Tested on Linux x86-64 (Python 3.12, 3.13 and 3.14).
 
