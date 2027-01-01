@@ -14,9 +14,10 @@ Structure
 import copy, glob, json, math, os, sys
 from build123d import (Polygon, Circle, Rectangle, Box, Cylinder, Cone, Pos, Rot, Plane, RectangleRounded, Align,
                        extrude, fillet, chamfer, Axis, import_step, Shape, Solid, Compound)
-from OCP.StlAPI import StlAPI_Reader
-from OCP.TopoDS import TopoDS, TopoDS_Shape
-from OCP.BRepBuilderAPI import BRepBuilderAPI_Sewing, BRepBuilderAPI_MakeSolid
+from nanocct import TopoDS
+from nanocct.StlAPI import StlAPI_Reader
+from nanocct.TopoDS import TopoDS_Shape
+from nanocct.BRepBuilderAPI import BRepBuilderAPI_Sewing, BRepBuilderAPI_MakeSolid
 
 # ======================= Common helpers =======================
 SLOT_X = {20: [0.0], 40: [-10.0, 10.0]}          # slot centres on each face of the frame
