@@ -3,7 +3,7 @@
 Notes for picking this project up and carrying on. The README says *what* is here; these notes say *why* it is the way it is and *what to do next*.
 Read these notes before you resume work.
 
-Last updated: 2026-12-25
+Last updated: 2027-01-01
 
 ---
 
@@ -52,7 +52,7 @@ Last updated: 2026-12-25
   - `fit-test-coupons.zip`: the six coupons with a `README.txt` and `LICENSE.txt`. They are for trying a clearance, not for mounting a board, so they are not in the board zips.
   - `viewer.html` and `SHA256SUMS`.
 - The README links to `https://github.com/koedame/sbc-frame-brackets/releases/latest/download/<board>.zip`, which follows the latest release. Keep board names, zip names and file names stable: renaming a board breaks its link, and people look for a file in the zip by its name.
-- A release holds at most 1000 files. With one zip per board there are 35 (32 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 894 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
+- A release holds at most 1000 files. With one zip per board there are 38 (35 zips, the coupons' zip, `viewer.html` and `SHA256SUMS`) for 966 models and one cradle in 3 formats, and each new board adds one. The workflow still stops before uploading if there are more than 1000.
 - `build_all.py` builds only what is asked for (`--board`, `--mount`, `--orient`, `--format`), so a change to one board does not need a full build.
 - `viewer.html` embeds three.js and opens without a network connection.
 - `viewer.html` includes the full three.js MIT license (`vendor/LICENSE-three.txt`) as an HTML comment, so the notice is not lost when `viewer.html` is copied on its own.
@@ -942,7 +942,7 @@ The material used for the prints and which direction was loose (front-back, up-d
 - [ ] Print `NanoPiFire` and try it with a NanoPi Fire3 or Fire2A: the notch at the microSD card under the board, M3 screws in the 2.6 mm pilot holes, and the pins under the board on the 5 mm standoffs (no heights and no 3D model; history 33)
 - [ ] Print `NanoPiDuo2` and try it with a NanoPi Duo2: the 0.83 mm walls between the holes and the long edges of the plate (0.3 mm bed chamfer), M2 screws in the 1.7 mm pilot holes of the 4 mm standoffs, the notch at the microSD card under the board, the countersinks that break through the edges of a flat plate, and the parts under the board on the 5 mm standoffs (no heights and no 3D model; history 35)
 - [ ] Print `NanoPiR1` and try it with a NanoPi R1: the three holes, M2 screws in the 1.7 mm pilot holes of the 4 mm standoffs, the notch at the microSD card under the board, the one claw of the screwless version, and the parts under the board on the 5 mm standoffs (no heights and no 3D model; history 35)
-- [ ] Print `NanoPiR4S` and try it with a NanoPi R4S: M2.5 screws in the 3 mm holes (their size is only in the schematic), the parts under the board on the 5 mm standoffs, and the screwless claws and clips beside the pin headers (no heights and no 3D model; history 35)
+- [ ] Print `NanoPiR4S` and try it with a NanoPi R4S: M2.5 screws in the 3 mm holes (their size is only in the schematic), the parts under the board on the 5 mm standoffs, and the screwless claws and clips beside the pin headers (no heights and no 3D model; history 36)
 - [ ] Print `NanoPiM5`, `NanoPiR5S` and `NanoPiR5C` and try them with the boards (M5 or M6V2, R5S-LTS, R6S or R6C, R5C): an M.2 SSD (on the R5C, a Wi-Fi card) under the board on the 8 mm standoffs, the parts under the board (no heights and no 3D model), M2.5 screws in the 2.2 mm pilot holes (M2 in 1.7 mm on `NanoPiR5C`), the countersinks that break through the ends of a flat plate and the notch at the end of `NanoPiR5C` (history 37)
 - [ ] Print `NanoPiNEO3Plus`, `NanoPiR28S` and `NanoPiR3SLTS` and try them with the boards: M2.5 screws in the 2.2 mm pilot holes on `NanoPiNEO3Plus` and M2 in 1.7 mm on the other two (the hole sizes are only in the schematics), the 0.8 mm walls and the countersinks that break through the edges of a flat plate on `NanoPiR28S` and `NanoPiR3SLTS`, the R28S's eMMC module under the board on the 8 mm standoffs, the parts under the board on the 5 mm standoffs (no heights and no 3D model), a right-angle USB-C plug at the R28S's microSD end, and the R3S-LTS's MIPI-DSI flat cable towards the frame (history 39)
 - [ ] The other KICKPI boards (K1, K1B, K2C, K3, K4B, K7, K7F, K8, K8D, K9, K10B, K12C): add them if KICKPI publishes a Six Views drawing or a 3D model, with the board's thickness and the heights of the parts under it (history 27)
