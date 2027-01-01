@@ -8,18 +8,19 @@ model fails, whichever result would have passed."""
 import numpy as np
 import manifold3d as mf
 import rtree
-from OCP.BRep import BRep_Tool
-from OCP.BRepBuilderAPI import BRepBuilderAPI_Copy
-from OCP.BRepClass3d import BRepClass3d_SolidClassifier
-from OCP.BRepMesh import BRepMesh_IncrementalMesh
-from OCP.GeomLProp import GeomLProp_SLProps
-from OCP.IMeshTools import IMeshTools_MeshAlgoType_Delabella, IMeshTools_MeshAlgoType_Watson, IMeshTools_Parameters
-from OCP.ShapeAnalysis import ShapeAnalysis_ShapeTolerance
-from OCP.TopAbs import TopAbs_EDGE, TopAbs_IN, TopAbs_REVERSED
-from OCP.TopExp import TopExp, TopExp_Explorer
-from OCP.TopLoc import TopLoc_Location
-from OCP.TopoDS import TopoDS, TopoDS_Vertex
-from OCP.gp import gp_Pnt
+from nanocct import TopoDS
+from nanocct.BRep import BRep_Tool
+from nanocct.BRepBuilderAPI import BRepBuilderAPI_Copy
+from nanocct.BRepClass3d import BRepClass3d_SolidClassifier
+from nanocct.BRepMesh import BRepMesh_IncrementalMesh
+from nanocct.GeomLProp import GeomLProp_SLProps
+from nanocct.IMeshTools import IMeshTools_MeshAlgoType_Delabella, IMeshTools_MeshAlgoType_Watson, IMeshTools_Parameters
+from nanocct.ShapeAnalysis import ShapeAnalysis_ShapeTolerance
+from nanocct.TopAbs import TopAbs_EDGE, TopAbs_IN, TopAbs_REVERSED
+from nanocct.TopExp import TopExp, TopExp_Explorer
+from nanocct.TopLoc import TopLoc_Location
+from nanocct.TopoDS import TopoDS_Vertex
+from nanocct.gp import gp_Pnt
 from build123d import GeomType, Shape
 
 TOL, ANGLE = 0.02, 0.2        # mesh: chord error (mm) and angle (rad). A chord moves a curved face by at most TOL
