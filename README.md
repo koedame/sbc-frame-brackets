@@ -33,7 +33,7 @@ Ready-made files for every model are attached to the [latest release](https://gi
 - **No supports.** Every model prints with the grip on the plate. The 3MF and STL files are already oriented and centred on the plate.
 - **Ready to download.** 3MF, STL and STEP files for all 966 models and the NanoKVM Lite's cradle are attached to the latest release, in one zip per bracket, sorted into folders by mount and format. There is nothing to build unless you want to change a shape.
 - **The whole Raspberry Pi range.** One bracket per board size: Raspberry Pi 5, 4, 3, 2 and 1 B+ share one, the A+ boards share one, and the Zero family shares one.
-- **Other popular boards.** The Radxa ROCK 3C, Pine64 ROCK64, Hardkernel ODROID-C4, Libre Computer Le Potato and FriendlyELEC NanoPi M4V2 / M4B fit the `PiB` bracket made for the Raspberry Pi Model B size, the Radxa ZERO 3W / 3E fit the `PiZero` bracket, the Khadas VIM3 / VIM4 fit the `VIM1S` bracket, the FriendlyELEC NanoPi NEO Air / NEO Air-LTS fit the `NanoPiNEO` bracket, the FriendlyELEC NanoPi M6V2 fits the `NanoPiM5` bracket and the NanoPi R6S and R6C the `NanoPiR5S` bracket, and the Radxa ROCK 5B / 5B+ have their own, as do the NVIDIA Jetson Orin Nano Developer Kit, the Orange Pi 5, 5 Plus and 5 Pro, BeagleBoard.org BeagleBone Black, the Hardkernel ODROID-M2, the LattePanda 3 Delta, the LattePanda Mu on its Lite Carrier, the KICKPI K2B / K3B, K5C / K11C, K7C, K8C and K1 MINI and the FriendlyELEC NanoPi NEO / NEO-LTS, NanoPi M1 Plus, NanoPi Fire3 / Fire3-LTS / Fire2A, NanoPi R4S, NanoPi M5, NanoPi R5S-LTS, NanoPi R5C, NanoPi NEO3 Plus, NanoPi R28S and NanoPi R3S-LTS. The Hardkernel ODROID-N2+ and ODROID-M1 are held by the heatsink that comes under the board, and the Sipeed NanoKVM-Desk by its case, with two of the case's own screws.
+- **Other popular boards.** The Radxa ROCK 3C, Pine64 ROCK64, Hardkernel ODROID-C4, Libre Computer Le Potato and FriendlyELEC NanoPi M4V2 / M4B fit the `PiB` bracket made for the Raspberry Pi Model B size, the Radxa ZERO 3W / 3E fit the `PiZero` bracket, the Khadas VIM3 / VIM4 fit the `VIM1S` bracket, the FriendlyELEC NanoPi NEO Air / NEO Air-LTS fit the `NanoPiNEO` bracket, the FriendlyELEC NanoPi M6V2 fits the `NanoPiM5` bracket and the NanoPi R6S and R6C the `NanoPiR5S` bracket, and the Radxa ROCK 5B / 5B+ have their own, as do the NVIDIA Jetson Orin Nano Developer Kit, the Orange Pi 5, 5 Plus and 5 Pro, BeagleBoard.org BeagleBone Black, the Hardkernel ODROID-M2, the LattePanda 3 Delta, the LattePanda Mu on its Lite Carrier, the KICKPI K2B / K3B, K5C / K11C, K7C, K8C and K1 MINI and the FriendlyELEC NanoPi NEO / NEO-LTS, NanoPi M1 Plus, NanoPi Fire3 / Fire3-LTS / Fire2A, NanoPi Duo2, NanoPi R1, NanoPi R4S, NanoPi M5, NanoPi R5S-LTS, NanoPi R5C, NanoPi NEO3 Plus, NanoPi R28S and NanoPi R3S-LTS. The Hardkernel ODROID-N2+ and ODROID-M1 are held by the heatsink that comes under the board, the Sipeed NanoKVM-Desk by its case, with two of the case's own screws, and the Sipeed NanoKVM Lite, which has no mounting holes, by a printed cradle.
 - **2.5-inch drives too.** `Drive25` holds a 2.5-inch SSD or hard disk by the mounting holes in its underside, from the SFF-8201 specification every such drive is made to.
 - **Three mounts.** 20x20 extrusion, 40x40 extrusion (6 mm slot) and TS35 x 7.5 DIN rail.
 - **Checked in CAD.** `--check` measures interference with the frame and the board, unsupported area, an estimated print time and, for DIN rail, whether the leaf springs have room to bend. For the screwless versions it also checks that the board is held and cannot slide, that the claws and clips keep clear of every connector and plug, and how far the clips bend.
@@ -238,7 +238,7 @@ File names are `<bracket>_<mount>_<orientation>[_standoffs|_screwless]`. For `Pi
 | Shelf, portrait | `PiB_2020_shelf-portrait` | none | none |
 | Shelf, landscape | `PiB_2020_shelf-landscape` | none | none |
 
-- **Without standoffs**: the board plate has 3 mm through holes (2.4 mm on `VIM1S`, `NanoKVMDesk`, `NanoPiR5C`, `NanoPiR28S` and `NanoPiR3SLTS`, for M2). Bring your own standoffs and screws. In the flat orientations the holes are countersunk on the back for flat head screws (see below).
+- **Without standoffs**: the board plate has 3 mm through holes (2.4 mm on `VIM1S`, `NanoKVMDesk`, `NanoPiDuo2`, `NanoPiR1`, `NanoPiR5C`, `NanoPiR28S` and `NanoPiR3SLTS`, for M2). Bring your own standoffs and screws. In the flat orientations the holes are countersunk on the back for flat head screws (see below).
 - **With standoffs** (`_standoffs`, upright orientations only): standoffs are printed as part of the board plate. Screw through the board straight into them (on `N2Plus` and `M1`, from under the plate into the heatsink, on `NanoKVMDesk` into the case, on `Drive25` into the drive, and on `NanoKVMLite` through the cradle; see below).
 - **Screwless** (`_screwless`, upright orientations only, on 21 of the 35 brackets): no screws at all. Claws and clips printed with the plate hold the board by its edges and pins on the standoffs go into its holes (see [Screwless versions](#screwless-versions) below).
 - **Fit test coupons**, in [`fit-test-coupons.zip`](https://github.com/koedame/sbc-frame-brackets/releases/latest/download/fit-test-coupons.zip): `fit_test_2020_1.stl` to `_3.stl` and `fit_test_4040_1.stl` to `_3.stl` (clearance 0.00 / 0.05 / 0.10 mm, told apart by the number of notches).
@@ -407,15 +407,15 @@ Estimated print time of the 20x20 version (upright: without / with standoffs / s
 | `ROCK5B` | ~59 / 81 / 74 min | ~57 / 77 / 73 min | ~85 min | ~85 min | ~75 min | ~81 min |
 | `BBB` | ~46 / 64 / 62 min | ~48 / 63 / 65 min | ~61 min | ~68 min | ~57 min | ~62 min |
 | `M2` | ~62 / 85 min | ~62 / 85 min | ~91 min | ~92 min | ~82 min | ~82 min |
-| `LP3Delta` | ~70 / 95 / 87 min | ~67 / 89 / 85 min | ~102 min | ~103 min | ~89 min | ~100 min |
+| `LP3Delta` | ~70 / 95 / 87 min | ~67 / 88 / 85 min | ~102 min | ~103 min | ~89 min | ~100 min |
 | `MuLite` | ~80 / 100 / 96 min | ~77 / 94 / 94 min | ~128 min | ~133 min | ~116 min | ~128 min |
 | `N2Plus` | ~68 / 88 / 95 min | ~76 / 97 / 106 min | ~99 min | ~100 min | ~99 min | ~89 min |
 | `M1` | ~85 / 107 / 112 min | ~91 / 111 / 120 min | ~123 min | ~123 min | ~118 min | ~115 min |
 | `OPi5Pro` | ~52 / 73 min | ~55 / 73 min | ~68 min | ~74 min | ~62 min | ~64 min |
-| `OPi5` | ~55 / 79 / 73 min | ~57 / 78 / 76 min | ~76 min | ~77 min | ~71 min | ~74 min |
-| `OPi5Plus` | ~66 / 90 / 83 min | ~64 / 86 / 83 min | ~90 min | ~91 min | ~78 min | ~84 min |
+| `OPi5` | ~55 / 79 / 71 min | ~57 / 78 / 74 min | ~76 min | ~77 min | ~71 min | ~74 min |
+| `OPi5Plus` | ~66 / 90 / 82 min | ~64 / 86 / 81 min | ~90 min | ~91 min | ~78 min | ~84 min |
 | `OrinNano` | ~65 / 87 / 81 min | ~63 / 84 / 81 min | ~91 min | ~92 min | ~80 min | ~84 min |
-| `NanoKVMDesk` | ~47 / 56 min | ~47 / 55 min | ~64 min | ~65 min | ~53 min | ~53 min |
+| `NanoKVMDesk` | ~47 / 56 min | ~47 / 55 min | ~63 min | ~65 min | ~53 min | ~53 min |
 | `NanoKVMLite` | ~27 / 42 / 35 min | ~28 / 40 / 35 min | ~33 min | ~32 min | ~27 min | ~31 min |
 | `K2B` | ~46 / 60 / 61 min | ~49 / 61 / 65 min | ~62 min | ~64 min | ~58 min | ~60 min |
 | `K5C` | ~60 / 77 / 75 min | ~58 / 72 / 74 min | ~89 min | ~89 min | ~78 min | ~85 min |
@@ -527,7 +527,7 @@ python build_all.py --board PiB --mount 20 --orient flat-portrait --format 3mf -
 
 This writes only the model you ask for, here `PiB_2020_flat-portrait.3mf`, to `models/` and checks it.
 Without any of `--board`, `--mount`, `--orient` and `--format`, it builds all 966 models and the cradle in every format and `viewer.html`, which takes several minutes (more with `--check`).
-The boards are built side by side, each in its own process, as many at once as there are CPUs and free memory for; `--jobs N` sets how many.
+The boards are built side by side, each in its own process, as many at once as there are CPUs and free memory for; `--jobs` sets how many.
 
 > [!NOTE]
 > On minimal Linux installs (containers, servers), OpenCascade needs libGL. Without it, importing build123d stops with `ImportError: Encountered an error while initializing the extension`. Install it, for example with `sudo apt install libgl1` on Debian and Ubuntu.
@@ -544,6 +544,7 @@ Tested on Linux x86-64 (Python 3.12, 3.13 and 3.14).
 | `--coupons` | Also write fit test coupons (clearance 0.00 / 0.05 / 0.10 mm) |
 | `--board-step <path>` | Check the board interference against a board's official 3D model (STEP, or STL for a model published only as STL) instead of the simplified board. Repeat it for several models (they are not put in the viewer) |
 | `--out <dir>` | Write somewhere other than `models/` |
+| `--jobs <n>` | Boards to build at once, each in its own process (default: as many as there are CPUs and free memory for) |
 
 <details>
 <summary><b>Using the boards' official 3D models</b></summary>
